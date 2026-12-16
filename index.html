@@ -1045,7 +1045,7 @@ const dist = (a, t) => {
     ),
   };
 };
-async function ask() {
+async function askBahr() {
   const o = $("#ao"),
     t = SP[sel],
     A = astro(new Date(), t.la, t.lo);
@@ -3290,7 +3290,7 @@ $("#v").onclick = (e) => {
         )
       : ((gmsg = "الجهاز لا يدعم تحديد الموقع."), R());
   }
-  if (g("#ai")) return ask();
+  if (g("#ai")) return askBahr();
   if (g("#lg")) return saveCatch();
 };
 $("#v").addEventListener("input", (e) => {
