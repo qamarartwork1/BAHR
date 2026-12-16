@@ -1956,6 +1956,7 @@ const SEED_SHOPS = [
  {id:"emad", name:"محل عماد بحرية", area:"الورديان / مينا البصل", badge:"معتمد",
   address:"ش الطبيبي — بجوار معهد عبد الغفار — الأستناوي، الورديان",
   phone:"01225721432", whatsapp:"01225721432", hours:"١٠ص – ١٢م طول الأسبوع",
+  hero:"store/img/emad-shop-cover.jpg",
   about:"محل عماد بحرية لأدوات الصيد — سنون وصنارات وأدوات صيد.",
   products:[
     {name:"عرض مكنتين Polo + Shimano", category:"gear", price:1999, unit:"عرض", desc:"سعر من بوستر المحل", img:"store/img/machine-polo-shimano.jpg"},
@@ -1963,7 +1964,7 @@ const SEED_SHOPS = [
     {name:"بوصة Bahria Tiger ١٠", category:"gear", price:1400, unit:"قطعة", desc:"سعر من بوستر المحل"},
     {name:"سنون صيد Orca", category:"gear", price:30, unit:"باكو", desc:"سعر من بوستر المحل"},
     {name:"غطاء رأس شتوي", category:"gear", price:60, unit:"قطعة", desc:"سعر من بوستر المحل", img:"store/img/head-cover-winter.jpg"},
-    {name:"شنطة صيد PENN", category:"gear", price:0, unit:"قطعة", desc:"السعر من المحل"},
+    {name:"شنطة صيد بحرية", category:"gear", price:0, unit:"قطعة", desc:"السعر من المحل", img:"store/img/bag-bahria.jpg"},
     {name:"طاقية بحرية UV", category:"gear", price:0, unit:"قطعة", desc:"السعر من المحل"}]},
  {id:"fahd", name:"فهد البحار للوازم الصيد والطعوم", area:"تاني الرمل", badge:"تحت التواصل",
   address:"18 ش نجيب البستاني من ش الجلاء (تاني الرمل / فكتوريا)",
@@ -2002,6 +2003,7 @@ function stProduct(s, p) {
 }
 function stShopPage(s) {
   let h = '<button class="chip" data-shopback="1" style="margin-bottom:10px">‹ كل المحلات</button>';
+  if (s.hero) h += '<img class="pi" style="aspect-ratio:16/9;margin-bottom:10px" src="' + esc(s.hero) + '" alt="' + esc(s.name) + '">';
   h += '<div class="card"><h3>' + esc(s.name) + '</h3><div class="mute">' + esc(s.area) + '</div>' +
     (s.about ? '<div class="mute" style="margin-top:6px">' + esc(s.about) + '</div>' : "") +
     '<div class="row"><span class="mute">العنوان</span><b style="font-weight:600;text-align:left">' + esc(s.address) + '</b></div>' +
@@ -2026,10 +2028,13 @@ async function loadShops() {
       const seed = SEED_SHOPS.find((s) => s.name === x.name);
       const o = {id: x.id, name: x.name, area: seed ? seed.area : "إسكندرية", address: x.address || "",
         phone: x.phone || "", whatsapp: seed ? seed.whatsapp : x.phone || "", hours: seed ? seed.hours : "",
-        badge: seed ? seed.badge : "", about: seed ? seed.about : "", products: []};
+        badge: seed ? seed.badge : "", about: seed ? seed.about : "", hero: seed ? seed.hero : "", products: []};
       by[x.id] = o; return o;
     });
-    p.forEach((x) => { const sh = by[x.merchant_id]; if (sh) sh.products.push({name: x.name, category: x.category, price: x.price_egp, unit: x.unit, desc: x.description || ""}); });
+    p.forEach((x) => { const sh = by[x.merchant_id]; if (!sh) return;
+      const seed = SEED_SHOPS.find((s) => s.name === sh.name);
+      const sp = seed ? (seed.products || []).find((q) => q.name === x.name) : null;
+      sh.products.push({name: x.name, category: x.category, price: x.price_egp, unit: x.unit, desc: x.description || "", img: sp ? sp.img : ""}); });
     SHOPS = list;
     if (tab == 4) { R.keep = true; R(); }
   } catch (e) {}
