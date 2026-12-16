@@ -59,10 +59,10 @@ from public.merchants m
 where m.name = 'محل عماد بحرية'
   and not exists (select 1 from public.products x where x.name = 'غطاء رأس شتوي' and x.merchant_id = m.id);
 insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
-select 'شنطة صيد PENN', 'gear', m.id, null, 0, 'قطعة', 'السعر من المحل', true, false
+select 'شنطة صيد بحرية', 'gear', m.id, null, 0, 'قطعة', 'السعر من المحل', true, false
 from public.merchants m
 where m.name = 'محل عماد بحرية'
-  and not exists (select 1 from public.products x where x.name = 'شنطة صيد PENN' and x.merchant_id = m.id);
+  and not exists (select 1 from public.products x where x.name = 'شنطة صيد بحرية' and x.merchant_id = m.id);
 insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
 select 'طاقية بحرية UV', 'gear', m.id, null, 0, 'قطعة', 'السعر من المحل', true, false
 from public.merchants m
