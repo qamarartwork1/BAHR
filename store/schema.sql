@@ -39,32 +39,32 @@ from public.merchants m
 where m.name = 'محل عماد بحرية'
   and not exists (select 1 from public.products x where x.name = 'عرض مكنتين Polo + Shimano' and x.merchant_id = m.id);
 insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
-select 'بوصة Bahria Tiger ٩', 'gear', m.id, 1230, 0, null, null, true, false
+select 'بوصة Bahria Tiger ٩', 'gear', m.id, 1230, 0, '', null, true, false
 from public.merchants m
 where m.name = 'محل عماد بحرية'
   and not exists (select 1 from public.products x where x.name = 'بوصة Bahria Tiger ٩' and x.merchant_id = m.id);
 insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
-select 'بوصة Bahria Tiger ١٠', 'gear', m.id, 1400, 0, null, null, true, false
+select 'بوصة Bahria Tiger ١٠', 'gear', m.id, 1400, 0, '', null, true, false
 from public.merchants m
 where m.name = 'محل عماد بحرية'
   and not exists (select 1 from public.products x where x.name = 'بوصة Bahria Tiger ١٠' and x.merchant_id = m.id);
 insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
-select 'سنون صيد Orca', 'gear', m.id, 30, 0, null, null, true, false
+select 'سنون صيد Orca', 'gear', m.id, 30, 0, '', null, true, false
 from public.merchants m
 where m.name = 'محل عماد بحرية'
   and not exists (select 1 from public.products x where x.name = 'سنون صيد Orca' and x.merchant_id = m.id);
 insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
-select 'غطاء رأس شتوي', 'gear', m.id, 60, 0, null, null, true, false
+select 'غطاء رأس شتوي', 'gear', m.id, 60, 0, '', null, true, false
 from public.merchants m
 where m.name = 'محل عماد بحرية'
   and not exists (select 1 from public.products x where x.name = 'غطاء رأس شتوي' and x.merchant_id = m.id);
 insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
-select 'شنطة صيد بحرية', 'gear', m.id, null, 0, null, null, true, false
+select 'شنطة صيد بحرية', 'gear', m.id, 0, 0, '', null, true, false
 from public.merchants m
 where m.name = 'محل عماد بحرية'
   and not exists (select 1 from public.products x where x.name = 'شنطة صيد بحرية' and x.merchant_id = m.id);
 insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
-select 'طاقية بحرية UV', 'gear', m.id, null, 0, null, null, true, false
+select 'طاقية بحرية UV', 'gear', m.id, 0, 0, '', null, true, false
 from public.merchants m
 where m.name = 'محل عماد بحرية'
   and not exists (select 1 from public.products x where x.name = 'طاقية بحرية UV' and x.merchant_id = m.id);
@@ -87,6 +87,9 @@ union all select 'المنتجات', count(*) from public.products;
 -- ومش موجودة في القاعدة، فزرار الاعتماد في لوحة الإدارة كان بيفشل.
 -- الصلاحية بتتأكد هنا في القاعدة (profiles.role = 'admin') مش في التطبيق.
 -- ============================================================
+-- نسخة قديمة بنفس الاسم ببارامتر uuid بتعمل تعارض في النداء — تتشال
+drop function if exists public.admin_set_merchant_status(uuid, text);
+
 create or replace function public.admin_set_merchant_status(p_merchant_id text, p_status text)
 returns jsonb
 language plpgsql
