@@ -2018,26 +2018,43 @@ function stShopPage(s) {
 }
 async function loadShops() {
   if (!sbOK()) return;
+  /* المحلات من قاعدة البيانات. لو الأعمدة الزيادة (area/whatsapp/hours) لسه
+     مااتعملتش، بنرجع للأعمدة الأساسية بدل ما القراءة تفشل كلها. */
+  let m = null;
   try {
-    const [m, p] = await Promise.all([
-      sb("/rest/v1/merchants?select=id,name,phone,address,status"),
-      sb("/rest/v1/products?select=id,name,category,price_egp,unit,stock,description,merchant_id&active=eq.true"),
-    ]);
-    if (!(m && m.length && p && p.length)) return;
-    const by = {}, list = m.map((x) => {
-      const seed = SEED_SHOPS.find((s) => s.name === x.name);
-      const o = {id: x.id, name: x.name, area: seed ? seed.area : "إسكندرية", address: x.address || "",
-        phone: x.phone || "", whatsapp: seed ? seed.whatsapp : x.phone || "", hours: seed ? seed.hours : "",
-        badge: seed ? seed.badge : "", about: seed ? seed.about : "", hero: seed ? seed.hero : "", products: []};
-      by[x.id] = o; return o;
-    });
-    p.forEach((x) => { const sh = by[x.merchant_id]; if (!sh) return;
-      const seed = SEED_SHOPS.find((s) => s.name === sh.name);
-      const sp = seed ? (seed.products || []).find((q) => q.name === x.name) : null;
-      sh.products.push({name: x.name, category: x.category, price: x.price_egp, unit: x.unit, desc: x.description || "", img: sp ? sp.img : ""}); });
-    SHOPS = list;
-    if (tab == 4) { R.keep = true; R(); }
-  } catch (e) {}
+    m = await sb("/rest/v1/merchants?select=id,name,phone,address,status,area,whatsapp,hours");
+  } catch (e) {
+    try { m = await sb("/rest/v1/merchants?select=id,name,phone,address,status"); } catch (e2) { m = null; }
+  }
+  if (!m || !m.length) return; /* مفيش محلات في القاعدة: نفضل على SEED_SHOPS */
+  let p = [];
+  try {
+    p = await sb("/rest/v1/products?select=id,name,category,price_egp,unit,description,image_path,merchant_id&active=eq.true");
+  } catch (e) { p = []; }
+  /* المحل بيظهر حتى لو لسه مفيش منتجات منشورة، وبنخفي اللي حالته مش معتمدة */
+  const vis = m.filter((x) => !x.status || !/pending|reject|draft|hold|block/i.test(String(x.status)));
+  if (!vis.length) return;
+  const by = {}, list = vis.map((x) => {
+    const seed = SEED_SHOPS.find((s) => s.name === x.name);
+    const o = {id: x.id, name: x.name,
+      area: x.area || (seed && seed.area) || "إسكندرية",
+      address: x.address || (seed && seed.address) || "",
+      phone: x.phone || (seed && seed.phone) || "",
+      whatsapp: x.whatsapp || (seed && seed.whatsapp) || x.phone || "",
+      hours: x.hours || (seed && seed.hours) || "",
+      badge: seed ? seed.badge : "", about: seed ? seed.about : "", hero: seed ? seed.hero : "",
+      products: []};
+    by[x.id] = o; return o;
+  });
+  (p || []).forEach((x) => {
+    const sh = by[x.merchant_id]; if (!sh) return;
+    const seed = SEED_SHOPS.find((s) => s.name === sh.name);
+    const sp = seed ? (seed.products || []).find((q) => q.name === x.name) : null;
+    sh.products.push({name: x.name, category: x.category, price: x.price_egp, unit: x.unit || "",
+      desc: x.description || "", img: (sp && sp.img) || x.image_path || ""});
+  });
+  SHOPS = list;
+  if (tab == 4) { R.keep = true; R(); }
 }
 document.addEventListener("input", (e) => {
   if (e.target && e.target.id === "stq") { stQ = e.target.value; R.keep = true; R(); }
@@ -2052,7 +2069,8 @@ function VS() {
   const adb = AD
     ? '<div class="card sponsor"><span class="ad">إعلان</span><div class="mute">برعاية ' + esc(AD.sponsor_name) + '</div><h3 style="font-size:20px;color:var(--gold)">' + esc(AD.title) + '</h3>' + (AD.link && /^https?:\/\//.test(AD.link) ? '<a href="' + esc(AD.link) + '" target="_blank" rel="noopener sponsored" style="color:var(--cy)">اعرف أكثر</a>' : "") + '</div>'
     : "";
-  let h = hero + adb + tabs(["المحلات", "المنتجات", "سلتي (" + cn() + ")"], sub);
+  if (sub > 1) sub = 0;
+  let h = hero + adb + tabs(["المحلات", "المنتجات"], sub);
   if (sub === 0) {
     const q = stQ.trim();
     const L = SHOPS.filter((s) => (stArea === "كل المحلات" || s.area === stArea) && (!q || (s.name + s.area + s.address).indexOf(q) >= 0));
