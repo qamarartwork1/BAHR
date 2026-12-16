@@ -1951,38 +1951,120 @@ const oerr = (e) => {
     return "خدمة الطلبات غير مجهّزة بعد (يلزم تشغيل ملف الترحيل)";
   return "تعذر إرسال الطلب. حاول لاحقاً";
 };
+/* ===== دليل المحلات (تاب المتجر) ===== */
+const SEED_SHOPS = [
+ {id:"emad", name:"محل عماد بحرية", area:"الورديان / مينا البصل", badge:"معتمد",
+  address:"ش الطبيبي — بجوار معهد عبد الغفار — الأستناوي، الورديان",
+  phone:"01225721432", whatsapp:"01225721432", hours:"",
+  about:"محل عماد بحرية لأدوات صيد السمك — سنون ومواسير وطعوم.",
+  products:[{name:"سنون صيد Orca", category:"gear", price:30, unit:"باكو", desc:"السعر من بوستر المحل"}]},
+ {id:"fahd", name:"فهد البحار للوازم الصيد والطعوم", area:"تاني الرمل", badge:"تحت التواصل",
+  address:"18 ش نجيب البستاني من ش الجلاء (تاني الرمل / فكتوريا)",
+  phone:"01004090920", whatsapp:"01004090920", hours:"",
+  about:"لوازم صيد وطعوم.", products:[]},
+ {id:"modmen", name:"مدمن صيد", area:"العجمي", badge:"تحت التواصل",
+  address:"البوابة ٨، ش فضة، العجمي", phone:"01278829101", whatsapp:"01278829101", hours:"",
+  about:"أدوات صيد وطعوم حية.", products:[]}
+];
+let SHOPS = SEED_SHOPS, stShop = null, stQ = "", stArea = "كل المحلات";
+const ST_AREAS = () => ["كل المحلات", ...new Set(SHOPS.map((s) => s.area))];
+const waLink = (phone, text) => {
+  const n = String(phone || "").replace(/\D/g, "");
+  return "https://wa.me/" + (n.startsWith("0") ? "20" + n.slice(1) : n) + "?text=" + encodeURIComponent(text);
+};
+const waShop = (s) => waLink(s.whatsapp, "السلام عليكم، أنا من تطبيق بحر 🎣\nعايز أعرف المنتجات المتاحة عندكم والأسعار.");
+const waProd = (s, p) => waLink(s.whatsapp, "السلام عليكم، أنا من تطبيق بحر 🎣\nعايز أعرف سعر ومواعيد «" + p.name + "» عندكم.");
+const stPrice = (p) => (p.price && +p.price > 0
+  ? '<b style="color:var(--gold)">' + money(p.price) + ' ج.م</b> <span class="mute">/ ' + esc(p.unit || "قطعة") + '</span>'
+  : '<b class="mute">السعر يتحدد من المحل</b>');
+const stBtns = (s, p) =>
+  '<div style="display:flex;gap:8px;margin-top:10px">' +
+  (s.whatsapp ? '<a class="btn c" style="text-decoration:none;text-align:center" href="' + (p ? waProd(s, p) : waShop(s)) + '" target="_blank" rel="noopener">' + (p ? "اسأل على واتساب" : "كلّمه على واتساب") + '</a>' : "") +
+  '<a class="btn o" style="text-decoration:none;text-align:center" href="tel:' + esc(s.phone) + '">اتصل</a></div>';
+function stCard(s) {
+  const n = s.products.length;
+  return '<div class="card" data-shop="' + s.id + '" style="cursor:pointer"><div class="row" style="border:0;padding:0;align-items:flex-start"><div style="flex:1;min-width:0"><b style="font-size:17px">' + esc(s.name) + '</b>' +
+    '<div class="mute" style="margin-top:2px">' + esc(s.area) + (s.badge ? ' <span class="tag" style="margin-inline-start:6px">' + esc(s.badge) + '</span>' : "") + '</div>' +
+    '<div class="mute" style="margin-top:4px">' + (n ? n + " منتج مسجّل" : "لسه مفيش منتجات منشورة") + '</div></div><span class="mute" style="font-size:20px;padding-top:6px">‹</span></div></div>';
+}
+function stProduct(s, p) {
+  return '<div class="card"><h3 style="font-size:16px;color:var(--ink)">' + esc(p.name) + '</h3>' +
+    '<div class="mute">' + esc(s.name) + ' · ' + esc(s.area) + '</div>' +
+    (p.desc ? '<div class="mute" style="margin-top:4px">' + esc(p.desc) + '</div>' : "") +
+    '<div style="margin-top:8px">' + stPrice(p) + '</div>' + stBtns(s, p) + '</div>';
+}
+function stShopPage(s) {
+  let h = '<button class="chip" data-shopback="1" style="margin-bottom:10px">‹ كل المحلات</button>';
+  h += '<div class="card"><h3>' + esc(s.name) + '</h3><div class="mute">' + esc(s.area) + '</div>' +
+    (s.about ? '<div class="mute" style="margin-top:6px">' + esc(s.about) + '</div>' : "") +
+    '<div class="row"><span class="mute">العنوان</span><b style="font-weight:600;text-align:left">' + esc(s.address) + '</b></div>' +
+    '<div class="row"><span class="mute">التليفون</span><b dir="ltr">' + esc(s.phone) + '</b></div>' +
+    (s.hours ? '<div class="row"><span class="mute">المواعيد</span><b style="font-weight:600">' + esc(s.hours) + '</b></div>' : "") +
+    stBtns(s) +
+    '<p class="demo" style="margin:10px 0 0">الأسعار والأصناف بتتأكد من المحل قبل الطلب. بحر دليل وعرض، والتعامل والدفع مع المحل نفسه.</p></div>';
+  if (!s.products.length)
+    h += '<div class="card mute">لسه مفيش منتجات منشورة للمحل ده. كلّمه على واتساب واسأله عن اللي عنده والأسعار.</div>';
+  else h += s.products.map((p) => stProduct(s, p)).join("");
+  return h;
+}
+async function loadShops() {
+  if (!sbOK()) return;
+  try {
+    const [m, p] = await Promise.all([
+      sb("/rest/v1/merchants?select=id,name,phone,address,status"),
+      sb("/rest/v1/products?select=id,name,category,price_egp,unit,stock,description,merchant_id&active=eq.true"),
+    ]);
+    if (!(m && m.length && p && p.length)) return;
+    const by = {}, list = m.map((x) => {
+      const seed = SEED_SHOPS.find((s) => s.name === x.name);
+      const o = {id: x.id, name: x.name, area: seed ? seed.area : "إسكندرية", address: x.address || "",
+        phone: x.phone || "", whatsapp: seed ? seed.whatsapp : x.phone || "", hours: seed ? seed.hours : "",
+        badge: seed ? seed.badge : "", about: seed ? seed.about : "", products: []};
+      by[x.id] = o; return o;
+    });
+    p.forEach((x) => { const sh = by[x.merchant_id]; if (sh) sh.products.push({name: x.name, category: x.category, price: x.price_egp, unit: x.unit, desc: x.description || ""}); });
+    SHOPS = list;
+    if (tab == 4) { R.keep = true; R(); }
+  } catch (e) {}
+}
+document.addEventListener("input", (e) => {
+  if (e.target && e.target.id === "stq") { stQ = e.target.value; R.keep = true; R(); }
+});
 function VS() {
+  const hero = '<div class="store-hero"><span class="section-kicker">BAHR MARKET</span><h1>متجر <em>بحر</em></h1><p>محلات أدوات الصيد والطعوم في إسكندرية — اطلب من المحل مباشرة على واتساب أو التليفون.</p></div>';
+  if (stShop) {
+    const s = SHOPS.find((x) => x.id === stShop);
+    if (s) return hero + stShopPage(s);
+    stShop = null;
+  }
   const adb = AD
-    ? `<div class="card sponsor"><span class="ad">إعلان</span><div class="mute">برعاية ${esc(AD.sponsor_name)}</div><h3 style="font-size:20px;color:var(--gold)">${esc(AD.title)}</h3>${AD.link && /^https?:\/\//.test(AD.link) ? `<a href="${esc(AD.link)}" target="_blank" rel="noopener sponsored" style="color:var(--cy)">اعرف أكثر</a>` : ""}</div>`
+    ? '<div class="card sponsor"><span class="ad">إعلان</span><div class="mute">برعاية ' + esc(AD.sponsor_name) + '</div><h3 style="font-size:20px;color:var(--gold)">' + esc(AD.title) + '</h3>' + (AD.link && /^https?:\/\//.test(AD.link) ? '<a href="' + esc(AD.link) + '" target="_blank" rel="noopener sponsored" style="color:var(--cy)">اعرف أكثر</a>' : "") + '</div>'
     : "";
-  let h = '<div class="store-hero"><span class="section-kicker">BAHR MARKET</span><h1>متجر <em>بحر</em></h1><p>طعوم وأدوات صيد من محلات معتمدة، والدفع عند الاستلام.</p></div>' + adb + tabs(["الطعوم", "أدوات الصيد", "سلتي (" + cn() + ")"], sub);
-  if (sub < 2) {
-    const L = PRODS.list.filter((q) => q.category === (sub ? "gear" : "bait"));
-    return (
-      h +
-      (L.length
-        ? `<div class="g2">${L.map(pc).join("")}</div>`
-        : `<div class="card mute">${!sbOK() ? "المتجر غير مفعّل بعد." : PRODS.t ? "لا توجد منتجات منشورة في هذا القسم حالياً." : pLoading ? "جارٍ تحميل المنتجات..." : "تعذر تحميل المنتجات. تحقق من الاتصال."}</div>`) +
-      (PRODS.t
-        ? `<p class="demo">آخر تحديث للمنتجات: ${f(new Date(PRODS.t))}</p>`
-        : "") +
-      '<div class="card"><h3>للتجار</h3><div class="mute">لعرض منتجاتك في بحر تواصل مع الإدارة. المنتجات المحظورة: أي وسيلة صيد مخالفة للقانون.</div></div>'
-    );
+  let h = hero + adb + tabs(["المحلات", "المنتجات", "سلتي (" + cn() + ")"], sub);
+  if (sub === 0) {
+    const q = stQ.trim();
+    const L = SHOPS.filter((s) => (stArea === "كل المحلات" || s.area === stArea) && (!q || (s.name + s.area + s.address).indexOf(q) >= 0));
+    h += '<input id="stq" placeholder="دوّر على محل…" value="' + esc(stQ) + '">';
+    h += '<div class="chips">' + ST_AREAS().map((a) => '<button class="chip ' + (a === stArea ? "on" : "") + '" data-starea="' + esc(a) + '">' + esc(a) + '</button>').join("") + '</div>';
+    h += L.length ? L.map(stCard).join("") : '<div class="card mute">مفيش محل بالاسم ده.</div>';
+    h += '<div class="card"><h3>للتجار</h3><div class="mute">عايز محلك يبقى هنا؟ نعملك صفحة كاملة بالصور والأسعار. المنتجات المحظورة: أي وسيلة صيد مخالفة للقانون.</div></div>';
+    return h;
+  }
+  if (sub === 1) {
+    const all = [];
+    SHOPS.forEach((s) => s.products.forEach((p) => all.push({s: s, p: p})));
+    const q = stQ.trim();
+    const L = all.filter((x) => !q || (x.p.name + x.s.name).indexOf(q) >= 0);
+    h += '<input id="stq" placeholder="دوّر على منتج…" value="' + esc(stQ) + '">';
+    h += L.length ? L.map((x) => stProduct(x.s, x.p)).join("") : '<div class="card mute">مفيش منتج منشور لسه. المنتجات بتتنشر لما المحل يبعت أسعاره.</div>';
+    return h;
   }
   if (ordMsg)
-    h += `<div class="card" style="border-color:var(--ok)"><h3 style="color:var(--ok)">تم استلام طلبك</h3><div>${esc(ordMsg)}</div><p class="mute">سيتواصل معك المحل لتأكيد الطلب. الدفع عند الاستلام.</p></div>`;
+    h += '<div class="card" style="border-color:var(--ok)"><h3 style="color:var(--ok)">تم استلام طلبك</h3><div>' + esc(ordMsg) + '</div><p class="mute">سيتواصل معك المحل لتأكيد الطلب.</p></div>';
   const it = Object.keys(cart).map(PBY).filter(Boolean);
-  if (!it.length) return h + '<div class="card mute">السلة فاضية.</div>';
-  h += it
-    .map(
-      (q) =>
-        `<div class="card flex">${PIMG(q) ? `<img class="th" style="width:64px;height:48px;margin:0" src="${PIMG(q)}" alt="">` : ""}<div style="flex:1"><b>${esc(q.name)}</b><div class="mute">${money(q.price_egp)} × ${cart[q.id]}</div></div><button class="chip" data-dec="${q.id}">−</button><b>${cart[q.id]}</b><button class="chip" data-inc="${q.id}">+</button></div>`,
-    )
-    .join("");
-  return (
-    h +
-    `<div class="card"><div class="row"><span>الإجمالي</span><b>${money(tot())}</b></div>${sess ? `<input id="cn" placeholder="الاسم" value="${esc(cust.n || (prof && prof.display_name) || "")}"><input id="cp" type="tel" placeholder="رقم الموبايل" value="${esc(cust.p || "")}"><input id="ca" placeholder="العنوان بالتفصيل" value="${esc(cust.a || "")}"><div id="om" style="color:var(--red);min-height:22px;font-size:14px"></div><button class="btn" id="po">تأكيد الطلب · الدفع عند الاستلام</button>` : '<button class="btn" data-need="1">سجّل دخولك لإتمام الطلب</button>'}<p class="demo" style="margin:8px 0 0">الدفع عند الاستلام فقط حالياً. المحل مسؤول عن المنتج وسياسة الاسترجاع.</p></div>`
-  );
+  if (!it.length) return h + '<div class="card mute">السلة فاضية. الطلب حالياً بالواتساب أو التليفون مع المحل.</div>';
+  h += it.map((q) => '<div class="card flex">' + (PIMG(q) ? '<img class="th" style="width:64px;height:48px;margin:0" src="' + PIMG(q) + '" alt="">' : "") + '<div style="flex:1"><b>' + esc(q.name) + '</b><div class="mute">' + money(q.price_egp) + ' × ' + cart[q.id] + '</div></div><button class="chip" data-dec="' + q.id + '">−</button><b>' + cart[q.id] + '</b><button class="chip" data-inc="' + q.id + '">+</button></div>').join("");
+  return h + '<div class="card"><div class="row"><span>الإجمالي</span><b>' + money(tot()) + '</b></div>' + (sess ? '<input id="cn" placeholder="الاسم" value="' + esc(cust.n || (prof && prof.display_name) || "") + '"><input id="cp" type="tel" placeholder="رقم الموبايل" value="' + esc(cust.p || "") + '"><input id="ca" placeholder="العنوان بالتفصيل" value="' + esc(cust.a || "") + '"><div id="om" style="color:var(--red);min-height:22px;font-size:14px"></div><button class="btn" id="po">تأكيد الطلب · الدفع عند الاستلام</button>' : '<button class="btn" data-need="1">سجّل دخولك لإتمام الطلب</button>') + '</div>';
 }
 async function doOrder() {
   if (ordBusy) return;
@@ -3063,6 +3145,9 @@ $("#v").onclick = (e) => {
     fl = ["m", "f", "r"][+x.dataset.fl];
     return R();
   }
+  if (g("[data-shop]")) { stShop = g("[data-shop]").dataset.shop; stQ = ""; R.keep = true; return R(); }
+  if (g("[data-shopback]")) { stShop = null; R.keep = true; return R(); }
+  if ((x = g("[data-starea]"))) { stArea = x.dataset.starea; R.keep = true; return R(); }
   if ((x = g("[data-s]"))) {
     sub = +x.dataset.s;
     return R();
@@ -3178,6 +3263,7 @@ loadAnalytics();
 R.fresh = true;
 R();
 loadProducts();
+loadShops();
 if (sess)
   freshToken().then((t) => {
     if (t) loadProfile();
