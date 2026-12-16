@@ -81,3 +81,40 @@ union all select 'المنتجات', count(*) from public.products;
 
 -- ملاحظة: باقي المحلات المرشحة (٣٠) مش هنا. موجودة في store/candidates.json
 -- ومش بتتعرض في المتجر لحد ما بياناتها تتأكد من المحل نفسه.
+
+-- ============================================================
+-- دالة تغيير حالة المحل (اعتماد/إيقاف) — كانت التطبيق بيناديها
+-- ومش موجودة في القاعدة، فزرار الاعتماد في لوحة الإدارة كان بيفشل.
+-- الصلاحية بتتأكد هنا في القاعدة (profiles.role = 'admin') مش في التطبيق.
+-- ============================================================
+create or replace function public.admin_set_merchant_status(p_merchant_id text, p_status text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  is_admin boolean;
+begin
+  select coalesce(bool_or(role = 'admin'), false) into is_admin
+  from public.profiles
+  where id = auth.uid();
+
+  if not is_admin then
+    raise exception 'not authorized' using errcode = '42501';
+  end if;
+
+  if p_status not in ('approved', 'pending', 'rejected') then
+    raise exception 'invalid status: %', p_status using errcode = '22023';
+  end if;
+
+  update public.merchants
+     set status = p_status
+   where id::text = p_merchant_id;
+
+  return jsonb_build_object('ok', true, 'merchant_id', p_merchant_id, 'status', p_status);
+end;
+$$;
+
+revoke all on function public.admin_set_merchant_status(text, text) from public, anon;
+grant execute on function public.admin_set_merchant_status(text, text) to authenticated;
