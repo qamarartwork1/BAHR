@@ -28,7 +28,7 @@ insert into public.merchants (name, phone, address, status, area, whatsapp, hour
 select 'فهد البحار للوازم الصيد والطعوم', '01004090920', '18 ش نجيب البستاني من ش الجلاء (تاني الرمل/فكتوريا)', 'approved', 'تاني الرمل', '01004090920', null
 where not exists (select 1 from public.merchants m where m.name = 'فهد البحار للوازم الصيد والطعوم');
 insert into public.merchants (name, phone, address, status, area, whatsapp, hours)
-select 'مدمن صيد', '01278829101', 'البوابة 8، ش فضة', 'approved', 'العجمي', '01278829101', null
+select 'مدمن صيد', '01278829101', 'البوابة 8، ش فضة، العجمي', 'approved', 'العجمي', '01278829101', null
 where not exists (select 1 from public.merchants m where m.name = 'مدمن صيد');
 commit;
 
