@@ -1955,9 +1955,16 @@ const oerr = (e) => {
 const SEED_SHOPS = [
  {id:"emad", name:"محل عماد بحرية", area:"الورديان / مينا البصل", badge:"معتمد",
   address:"ش الطبيبي — بجوار معهد عبد الغفار — الأستناوي، الورديان",
-  phone:"01225721432", whatsapp:"01225721432", hours:"",
-  about:"محل عماد بحرية لأدوات صيد السمك — سنون ومواسير وطعوم.",
-  products:[{name:"سنون صيد Orca", category:"gear", price:30, unit:"باكو", desc:"السعر من بوستر المحل"}]},
+  phone:"01225721432", whatsapp:"01225721432", hours:"١٠ص – ١٢م طول الأسبوع",
+  about:"محل عماد بحرية لأدوات الصيد — سنون وصنارات وأدوات صيد.",
+  products:[
+    {name:"عرض مكنتين Polo + Shimano", category:"gear", price:1999, unit:"عرض", desc:"سعر من بوستر المحل"},
+    {name:"بوصة Bahria Tiger ٩", category:"gear", price:1230, unit:"قطعة", desc:"سعر من بوستر المحل"},
+    {name:"بوصة Bahria Tiger ١٠", category:"gear", price:1400, unit:"قطعة", desc:"سعر من بوستر المحل"},
+    {name:"سنون صيد Orca", category:"gear", price:30, unit:"باكو", desc:"سعر من بوستر المحل"},
+    {name:"غطاء رأس شتوي", category:"gear", price:60, unit:"قطعة", desc:"سعر من بوستر المحل"},
+    {name:"شنطة صيد PENN", category:"gear", price:0, unit:"قطعة", desc:"السعر من المحل"},
+    {name:"طاقية بحرية UV", category:"gear", price:0, unit:"قطعة", desc:"السعر من المحل"}]},
  {id:"fahd", name:"فهد البحار للوازم الصيد والطعوم", area:"تاني الرمل", badge:"تحت التواصل",
   address:"18 ش نجيب البستاني من ش الجلاء (تاني الرمل / فكتوريا)",
   phone:"01004090920", whatsapp:"01004090920", hours:"",
@@ -1975,7 +1982,7 @@ const waLink = (phone, text) => {
 const waShop = (s) => waLink(s.whatsapp, "السلام عليكم، أنا من تطبيق بحر 🎣\nعايز أعرف المنتجات المتاحة عندكم والأسعار.");
 const waProd = (s, p) => waLink(s.whatsapp, "السلام عليكم، أنا من تطبيق بحر 🎣\nعايز أعرف سعر ومواعيد «" + p.name + "» عندكم.");
 const stPrice = (p) => (p.price && +p.price > 0
-  ? '<b style="color:var(--gold)">' + money(p.price) + ' ج.م</b> <span class="mute">/ ' + esc(p.unit || "قطعة") + '</span>'
+  ? '<b style="color:var(--gold)">' + money(p.price) + '</b> <span class="mute">/ ' + esc(p.unit || "قطعة") + '</span>'
   : '<b class="mute">السعر يتحدد من المحل</b>');
 const stBtns = (s, p) =>
   '<div style="display:flex;gap:8px;margin-top:10px">' +
@@ -1988,7 +1995,7 @@ function stCard(s) {
     '<div class="mute" style="margin-top:4px">' + (n ? n + " منتج مسجّل" : "لسه مفيش منتجات منشورة") + '</div></div><span class="mute" style="font-size:20px;padding-top:6px">‹</span></div></div>';
 }
 function stProduct(s, p) {
-  return '<div class="card"><h3 style="font-size:16px;color:var(--ink)">' + esc(p.name) + '</h3>' +
+  return '<div class="card">' + (p.img ? '<img class="pi" style="aspect-ratio:16/10;margin-bottom:8px" src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' : "") + '<h3 style="font-size:16px;color:var(--ink)">' + esc(p.name) + '</h3>' +
     '<div class="mute">' + esc(s.name) + ' · ' + esc(s.area) + '</div>' +
     (p.desc ? '<div class="mute" style="margin-top:4px">' + esc(p.desc) + '</div>' : "") +
     '<div style="margin-top:8px">' + stPrice(p) + '</div>' + stBtns(s, p) + '</div>';
