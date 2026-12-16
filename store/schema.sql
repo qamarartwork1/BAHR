@@ -25,7 +25,7 @@ insert into public.merchants (name, phone, address, status, area, whatsapp, hour
 select 'محل عماد بحرية', '01225721432', 'ش الطبيبي — بجوار معهد عبد الغفار — الأستناوي، الورديان', 'approved', 'الورديان', '01225721432', null
 where not exists (select 1 from public.merchants m where m.name = 'محل عماد بحرية');
 insert into public.merchants (name, phone, address, status, area, whatsapp, hours)
-select 'محمد الحوت — أدوات صيد وطعوم وأسماك', '01559531000', '30 ش طه حمادي، كليوباترا', 'approved', 'كليوباترا', '01559531000', null
+select 'محمد الحوت — أدوات صيد وطعوم وأسماك', '01559531000', '30 ش طه حمادي، كليوباترا', 'approved', 'كليوباترا', '01559531000', '١٠ص – ١٠م'
 where not exists (select 1 from public.merchants m where m.name = 'محمد الحوت — أدوات صيد وطعوم وأسماك');
 insert into public.merchants (name, phone, address, status, area, whatsapp, hours)
 select 'مدمن صيد', '01278829101', 'البوابة 8، ش فضة، العجمي', 'approved', 'العجمي', '01278829101', null
