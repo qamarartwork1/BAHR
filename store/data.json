@@ -63,12 +63,12 @@
    ]
   },
   {
-   "id": "fahd",
-   "name": "فهد البحار للوازم الصيد والطعوم",
-   "area": "تاني الرمل",
-   "address": "18 ش نجيب البستاني من ش الجلاء (تاني الرمل/فكتوريا)",
-   "phone": "01004090920",
-   "whatsapp": "01004090920",
+   "id": "hout",
+   "name": "محمد الحوت — أدوات صيد وطعوم وأسماك",
+   "area": "كليوباترا",
+   "address": "30 ش طه حمادي، كليوباترا",
+   "phone": "01559531000",
+   "whatsapp": "01559531000",
    "hours": "",
    "about": "",
    "products": []
@@ -162,6 +162,16 @@
    "address": "10 ش مختار عبد الحليم خلاف، سابا باشا",
    "source": "https://www.globuya.com/EG/Alexandria/112751282171920/",
    "source_type": "https://www.globuya.com/EG/Alexandria/112751282171920/",
+   "status": "مرشح — محتاج تأكيد قبل العرض"
+  },
+  {
+   "name": "فهد البحار للوازم الصيد والطعوم",
+   "area": "تاني الرمل",
+   "phone": "01004090920",
+   "alt": "035782878",
+   "address": "18 ش نجيب البستاني من ش الجلاء",
+   "source": "https://fahdalbahar.com/en/contact-us",
+   "source_type": "https://fahdalbahar.com/en/contact-us",
    "status": "مرشح — محتاج تأكيد قبل العرض"
   },
   {
@@ -382,16 +392,6 @@
    "address": "8 ش الكوتاهية، خلف دوران سانتا",
    "source": "https://roaya-eg.com/makan/samkh-ladwat-sid-al-asmak-al-abrahimya",
    "source_type": "https://roaya-eg.com/makan/samkh-ladwat-sid-al-asmak-al-abrahimya",
-   "status": "مرشح — محتاج تأكيد قبل العرض"
-  },
-  {
-   "name": "محمد الحوت — أدوات صيد وطعوم وأسماك",
-   "area": "كليوباترا",
-   "phone": "01559531000",
-   "alt": "",
-   "address": "30 ش طه حمادي، كليوباترا",
-   "source": "",
-   "source_type": "",
    "status": "مرشح — محتاج تأكيد قبل العرض"
   }
  ]
