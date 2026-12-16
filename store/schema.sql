@@ -22,7 +22,7 @@ grant select on public.store_products to anon, authenticated;
 
 begin;
 insert into public.merchants (name, phone, address, status, area, whatsapp, hours)
-select 'محل عماد بحرية', '01225721432', 'ش الطبيبي — بجوار معهد عبد الغفار — الأستناوي، الورديان', 'approved', 'الورديان / مينا البصل', '01225721432', null
+select 'محل عماد بحرية', '01225721432', 'ش الطبيبي — بجوار معهد عبد الغفار — الأستناوي، الورديان', 'approved', 'الورديان / مينا البصل', '01225721432', '١٠ص – ١٢م طول الأسبوع'
 where not exists (select 1 from public.merchants m where m.name = 'محل عماد بحرية');
 insert into public.merchants (name, phone, address, status, area, whatsapp, hours)
 select 'فهد البحار للوازم الصيد والطعوم', '01004090920', '18 ش نجيب البستاني من ش الجلاء (تاني الرمل / فكتوريا)', 'approved', 'تاني الرمل', '01004090920', null
@@ -34,10 +34,40 @@ commit;
 
 begin;
 insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
-select 'سنون صيد Orca', 'gear', m.id, 30, 0, 'باكو', 'السعر من بوستر المحل', true, false
+select 'عرض مكنتين Polo + Shimano', 'gear', m.id, 1999, 0, 'عرض', 'سعر من بوستر المحل', true, false
+from public.merchants m
+where m.name = 'محل عماد بحرية'
+  and not exists (select 1 from public.products x where x.name = 'عرض مكنتين Polo + Shimano' and x.merchant_id = m.id);
+insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
+select 'بوصة Bahria Tiger ٩', 'gear', m.id, 1230, 0, 'قطعة', 'سعر من بوستر المحل', true, false
+from public.merchants m
+where m.name = 'محل عماد بحرية'
+  and not exists (select 1 from public.products x where x.name = 'بوصة Bahria Tiger ٩' and x.merchant_id = m.id);
+insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
+select 'بوصة Bahria Tiger ١٠', 'gear', m.id, 1400, 0, 'قطعة', 'سعر من بوستر المحل', true, false
+from public.merchants m
+where m.name = 'محل عماد بحرية'
+  and not exists (select 1 from public.products x where x.name = 'بوصة Bahria Tiger ١٠' and x.merchant_id = m.id);
+insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
+select 'سنون صيد Orca', 'gear', m.id, 30, 0, 'باكو', 'سعر من بوستر المحل', true, false
 from public.merchants m
 where m.name = 'محل عماد بحرية'
   and not exists (select 1 from public.products x where x.name = 'سنون صيد Orca' and x.merchant_id = m.id);
+insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
+select 'غطاء رأس شتوي', 'gear', m.id, 60, 0, 'قطعة', 'سعر من بوستر المحل', true, false
+from public.merchants m
+where m.name = 'محل عماد بحرية'
+  and not exists (select 1 from public.products x where x.name = 'غطاء رأس شتوي' and x.merchant_id = m.id);
+insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
+select 'شنطة صيد PENN', 'gear', m.id, null, 0, 'قطعة', 'السعر من المحل', true, false
+from public.merchants m
+where m.name = 'محل عماد بحرية'
+  and not exists (select 1 from public.products x where x.name = 'شنطة صيد PENN' and x.merchant_id = m.id);
+insert into public.products (name, category, merchant_id, price_egp, stock, unit, description, active, sponsored)
+select 'طاقية بحرية UV', 'gear', m.id, null, 0, 'قطعة', 'السعر من المحل', true, false
+from public.merchants m
+where m.name = 'محل عماد بحرية'
+  and not exists (select 1 from public.products x where x.name = 'طاقية بحرية UV' and x.merchant_id = m.id);
 commit;
 
 -- تحقق
