@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04121a">
+<title>متجر بحر — محلات أدوات الصيد في إسكندرية</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+ --bg:#04121a;--panel:#0a2230;--panel2:#0e2c3c;--ink:#e9f7fc;--mute:#8fb3c2;
+ --cy:#22d3ee;--gold:#f2c14e;--ok:#34d399;--line:rgba(34,211,238,.16);
+ --r:16px;--font:"Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,sans-serif;
+}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(120% 60% at 50% 0,#0b3145 0,#04121a 55%) no-repeat,#04121a;color:var(--ink);font-family:var(--font);line-height:1.65;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:780px;margin:0 auto;padding:0 14px 90px}
+header{position:sticky;top:0;z-index:20;background:rgba(4,18,26,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{max-width:780px;margin:0 auto;padding:12px 14px 10px;display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#0e3a4f,#0a2230);border:1px solid var(--line);display:grid;place-items:center;font-size:19px}
+.hd h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.2px}
+.hd small{display:block;color:var(--mute);font-size:11px;font-weight:500}
+.searchbar{padding:0 14px 10px;max-width:780px;margin:0 auto}
+.searchbar input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-family:inherit;font-size:14px}
+.searchbar input::placeholder{color:#6e93a3}
+.tabs{display:flex;gap:8px;padding:0 14px 10px;max-width:780px;margin:0 auto}
+.tab{flex:1;text-align:center;padding:9px 6px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mute)}
+.tab.on{background:linear-gradient(160deg,#0f4b63,#0b3345);color:#fff;border-color:rgba(34,211,238,.45)}
+.filterrow{display:flex;flex-direction:column;gap:8px;padding:0 14px 10px;max-width:780px;margin:0 auto}
+select#area{width:100%;padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:#cfeef8;font-family:inherit;font-size:12.5px;font-weight:700;appearance:none;background-image:none}
+.chips{display:flex;gap:6px;flex:1}
+.chip{flex:1;white-space:nowrap;text-align:center;padding:8px 6px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--mute);font-weight:700}
+.chip.on{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.5);color:#c9f4ff}
+h2.sec{font-size:13px;color:var(--mute);font-weight:700;margin:18px 2px 10px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:13px}
+.shopcard{display:flex;gap:12px;align-items:flex-start}
+.avatar{width:46px;height:46px;border-radius:13px;flex:0 0 46px;display:grid;place-items:center;font-weight:800;font-size:19px;color:#06222f;background:linear-gradient(150deg,#7ee6f5,#22d3ee)}
+.shopcard h3{margin:0;font-size:14.5px;font-weight:800;line-height:1.4}
+.meta{color:var(--mute);font-size:11.5px;margin-top:3px}
+.badge{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:#a9d8e6;margin-inline-start:6px;vertical-align:middle}
+.badge.gold{color:#f7d891;border-color:rgba(242,193,78,.45)}
+.btnrow{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;text-align:center;padding:11px 10px;border-radius:12px;font-weight:800;font-size:13px;border:1px solid transparent}
+.btn.wa{background:#1f8f5f;color:#fff}
+.btn.call{background:var(--panel);border-color:var(--line);color:#cfeef8}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--mute);font-weight:700}
+.price{font-weight:900;color:var(--gold);font-size:15px}
+.price small{color:var(--mute);font-weight:600;font-size:11px}
+.ask{color:#9ad9ea;font-size:12.5px;font-weight:700}
+.pcard h3{margin:0 0 2px;font-size:14.5px;font-weight:800}
+.pcard .shop{color:var(--cy);font-size:11.5px;font-weight:700}
+.pcard p{margin:6px 0 0;color:var(--mute);font-size:12px}
+.hero{background:linear-gradient(160deg,#0e3d52,#08222f);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0 4px}
+.hero b{color:var(--gold)}
+.hero p{margin:6px 0 0;color:#b8d9e5;font-size:12.5px}
+.shophead{margin:14px 0 6px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:12.5px;font-weight:700;padding:8px 0}
+.shophead .name{font-size:21px;font-weight:900;letter-spacing:-.3px;margin:2px 0 4px}
+.kv{display:flex;gap:8px;align-items:flex-start;color:#c6e4ee;font-size:12.5px;margin-top:6px}
+.kv b{color:var(--mute);font-weight:700;min-width:52px}
+.empty{color:var(--mute);font-size:13px;text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:var(--r)}
+footer{color:#5d7f8d;font-size:11px;text-align:center;padding:22px 8px 0;line-height:1.9}
+.note{background:rgba(242,193,78,.08);border:1px solid rgba(242,193,78,.28);color:#f3d79b;border-radius:12px;padding:9px 12px;font-size:11.5px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 6-4 9 0-3 4-6 4-9 0z"/><path d="M12 12c2 0 3-1 4-3"/><path d="M18 5v10a3 3 0 0 0 3 3"/><circle cx="6.5" cy="11" r=".9" fill="#22d3ee" stroke="none"/></svg></div>
+    <div>
+      <h1>متجر بحر</h1>
+      <small id="counts">محلات أدوات الصيد في إسكندرية</small>
+    </div>
+  </div>
+  <div class="searchbar"><input id="q" type="search" placeholder="دوّر على محل أو منتج… (مثال: بوص، طعم، سنار)"></div>
+  <div class="tabs">
+    <div class="tab on" data-tab="shops">المحلات</div>
+    <div class="tab" data-tab="products">المنتجات والأسعار</div>
+  </div>
+  <div class="filterrow">
+    <select id="area"></select>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+<div class="wrap" id="app"></div>
+<footer>
+  الأسعار المكتوب جنبها رقم هي أسعار منشورة من المحل نفسه، والباقي «يتحدد من المحل».<br>
+  بيانات المحلات: <span id="src">دليل بحر</span> — آخر تحديث ١٦ ديسمبر ٢٠٢٦
+</footer>
+<script>
+const SEED = {"shops": [{"id": "s01", "name": "محمد السيد لأدوات الصيد", "area": "الأنفوشي / بحري", "address": "13 ش أبو وردة، بحري", "phone": "034814773", "whatsapp": "", "alt": "", "hours": "", "page": "", "source": "https://eg.shewaya.com/listing/%D9%85%D8%AD%D9%85%D8%AF-%D8%A7%D9%84%D8%B3%D9%8A%D8%AF-%D9%84%D8%A7%D8%AF%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D9%8A%D8%AF", "products": []}, {"id": "s02", "name": "FISHER HOUSE", "area": "الأنفوشي / بحري", "address": "بحري، أمام سيدي العدوي عالترام، بجوار القباني الكاوتش", "phone": "01207552214", "whatsapp": "01207552214", "alt": "", "hours": "", "page": "https://youtube.com/@Fisherhause", "source": "https://www.globuya.com/EG/Alexandria/109690512062062/", "products": []}, {"id": "s03", "name": "سعيد وأولاده لأدوات الصيد", "area": "الأنفوشي / الجمرك", "address": "ش ابن حاتم، الجمرك، أمام قصر ثقافة الأنفوشي", "phone": "01008024345", "whatsapp": "01008024345", "alt": "", "hours": "", "page": "", "source": "https://addarea.com/addarea/page/173063/", "products": []}, {"id": "s04", "name": "كونه لمعدات الغطس", "area": "الأنفوشي / السيالة", "address": "50 ش سيدي نصر الدين، السيالة شرق، الجمرك", "phone": "01064532132", "whatsapp": "01064532132", "alt": "", "hours": "", "page": "", "source": "https://tdwynat.com/alexandria/", "products": []}, {"id": "s05", "name": "السبخى لأدوات الصيد والمستلزمات", "area": "الشاطبي / الأزاريتة", "address": "14 ش مصطفى محمد إسماعيل، الأزاريتة", "phone": "01555955440", "whatsapp": "01555955440", "alt": "", "hours": "", "page": "https://elsebakhy.com/", "source": "https://roaya-eg.com/makan/al-sabkha-ladwat-al-sid-walmstlzmat-al-atarin", "products": []}, {"id": "s06", "name": "الشركة المصرية للصيد ومعداته", "area": "محطة الرمل", "address": "53 طريق الحرية، محطة الرمل", "phone": "034947102", "whatsapp": "", "alt": "", "hours": "", "page": "", "source": "https://eg.shewaya.com/listing/%D8%A7%D9%84%D8%B4%D8%B1%D9%83%D8%A9-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%B5%D9%8A%D8%AF-%D9%88%D9%85%D8%B9%D8%AF%D8%A7%D8%AA%D9%87", "products": []}, {"id": "s07", "name": "Pirates Fishing Tackle — الفهيم", "area": "أول الرمل / سابا باشا", "address": "10 ش مختار عبد الحليم خلاف، سابا باشا", "phone": "01222945121", "whatsapp": "01222945121", "alt": "035835748", "hours": "", "page": "https://www.piratesfishingtackle.com/", "source": "https://www.globuya.com/EG/Alexandria/112751282171920/", "products": [{"name": "عود جيجنج هاريكان ١.٨ م قطعتين كربون", "category": "gear", "price": 595, "unit": "قطعة", "desc": "وزن جيج ١٠٠–٣٠٠ — سعر منشور من المحل", "note": ""}, {"name": "ستيك بيت للبوبينج ١٨ سم", "category": "bait", "price": 250, "unit": "قطعة", "desc": "ألوان مختلفة — سعر منشور من المحل", "note": ""}]}, {"id": "s08", "name": "فهد البحار للوازم الصيد والطعوم", "area": "تاني الرمل", "address": "18 ش نجيب البستاني من ش الجلاء", "phone": "01004090920", "whatsapp": "01004090920", "alt": "035782878", "hours": "", "page": "https://fahdalbahar.com", "source": "https://fahdalbahar.com/en/contact-us", "products": []}, {"id": "s09", "name": "Alex Pro Fishing", "area": "سبورتنج / سيدي جابر", "address": "ش الدكتور يحيى المشد، عزبة سعد", "phone": "034203373", "whatsapp": "", "alt": "", "hours": "", "page": "", "source": "https://tdwynat.com/alexandria/", "products": []}, {"id": "s10", "name": "محلات عمر الصياد (فرع سموحة)", "area": "سبورتنج / سيدي جابر", "address": "18 ش بن رشيد، خلف مكتب الصحة، عزبة سعد، سموحة", "phone": "01066697005", "whatsapp": "01066697005", "alt": "", "hours": "", "page": "", "source": "https://roaya-eg.com/makan/", "products": []}, {"id": "s11", "name": "سبيط لأدوات الصيد", "area": "سيدي بشر", "address": "ش 15 متفرع من جمال عبد الناصر، سيدي بشر بحري", "phone": "01220014346", "whatsapp": "01220014346", "alt": "", "hours": "", "page": "https://www.instagram.com/sbeit_fishing_tackle_store/", "source": "https://www.shops1000.com/EG/Alexandria/107244915417305/", "products": []}, {"id": "s12", "name": "أباتشي لأدوات الصيد (APACHY)", "area": "السيوف شماعة / المنتزه", "address": "2 ش أحمد محسن متفرع من ش أديب، السيوف شماعة", "phone": "01221776609", "whatsapp": "01221776609", "alt": "", "hours": "", "page": "", "source": "https://www.globuya.com/EG/Alexandria/108077150730614/", "products": []}, {"id": "s13", "name": "محل عمر الصياد", "area": "السيوف / ثان المنتزة", "address": "14 السيوف، خاتم المرسلين", "phone": "01225733321", "whatsapp": "01225733321", "alt": "", "hours": "", "page": "https://egypthunter.com", "source": "https://roaya-eg.com/makan/mahl-amr-al-sayad-adwat-sid-al-asmak-qasm-than-al-mantza", "products": []}, {"id": "s14", "name": "الدغيدي لأدوات الصيد والطعوم", "area": "أول المنتزه / السباعي", "address": "17 السباعي، سيدي بشر بحري، أول المنتزه", "phone": "01227453036", "whatsapp": "01227453036", "alt": "035556884", "hours": "", "page": "https://eldeghidy.blogspot.com", "source": "https://roaya-eg.com/makan/al-daghidi-ladwat-al-sid-w-al-taum-al-haya-awl-al-mantzh", "products": []}, {"id": "s15", "name": "الحسين لأدوات صيد الأسماك", "area": "العصافرة / المندرة البحرية", "address": "ش عبد الحليم محمود (وهران سابقًا) متفرع من جمال عبد الناصر", "phone": "01227616132", "whatsapp": "01227616132", "alt": "035400689", "hours": "", "page": "", "source": "https://www.shops1000.com/EG/Alexandria/105039904456299/", "products": []}, {"id": "s16", "name": "Lord for fishing tools — اللورد", "area": "العصافرة", "address": "2 ش أحمد تيسير، بجوار كافيتريا أبو العرب، متفرع من الملك حفني", "phone": "01095198432", "whatsapp": "01095198432", "alt": "", "hours": "", "page": "", "source": "https://www.shops1000.com/EG/Alexandria/2462634923761787/", "products": []}, {"id": "s17", "name": "البشاوى لأدوات الصيد", "area": "ميامي", "address": "ش الشهيد مصطفى البشاوى متفرع من ش الشهيد علي المصري، ميامي", "phone": "01283607005", "whatsapp": "01283607005", "alt": "", "hours": "", "page": "", "source": "https://www.shops1000.com/EG/Alexandria/1413127632237988/", "products": []}, {"id": "s18", "name": "مدمن صيد", "area": "العجمي", "address": "البوابة 8، ش فضة", "phone": "01278829101", "whatsapp": "01278829101", "alt": "", "hours": "", "page": "", "source": "https://www.globuya.com/EG/Alexandria/101048596361882/", "products": [{"name": "بوص تشويح ٥ م فيبر كاست ويت ١٠٠–١٥٠ جم", "category": "gear", "price": 460, "unit": "قطعة", "desc": "عرض بدل ٥٠٠ ج — سعر منشور من المحل", "note": ""}]}, {"id": "s19", "name": "الصياد السكندرى لتجارة أدوات الصيد", "area": "العجمي", "address": "ش مشتل عبير الزهور، أمام كافتيريا الطماوي", "phone": "01284907706", "whatsapp": "01284907706", "alt": "", "hours": "", "page": "", "source": "https://www.shops1000.com/EG/Alexandria/1053146744849832/", "products": []}, {"id": "s20", "name": "الصياد محمود عثمان لأدوات الصيد والطعوم", "area": "الهانوفيل", "address": "أمام حلواني كلاسيك، بجوار مستشفى الهانوفيل التخصصي", "phone": "01282346955", "whatsapp": "01282346955", "alt": "", "hours": "", "page": "https://linktr.ee/mahmoudosmanfishing", "source": "https://www.shops1000.com/EG/Alexandria/102581325178945/", "products": []}, {"id": "s21", "name": "براكودا لأستيراد أدوات الصيد", "area": "الهانوفيل", "address": "طريق الإسكندرية–مطروح، بجوار حلواني كلاسيك", "phone": "01276931595", "whatsapp": "01276931595", "alt": "", "hours": "", "page": "https://www.facebook.com/barracuda.alex/", "source": "https://www.shops1000.com/EG/Alexandria/1618317398188914/", "products": []}, {"id": "s22", "name": "المروة لأدوات الصيد", "area": "البيطاش / أبو يوسف", "address": "كم 19.5 طريق إسكندرية مطروح، أبو يوسف", "phone": "01003447209", "whatsapp": "01003447209", "alt": "", "hours": "", "page": "", "source": "https://eg.shewaya.com/listing/%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%A9-%D9%84%D8%A7%D8%AF%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D9%8A%D8%AF", "products": []}, {"id": "s23", "name": "تامر لأدوات الصيد والطعوم الحية", "area": "الدخيلة", "address": "بعد البوسطة الجديدة، بجوار مخزن الأنابيب على البحر", "phone": "01229877550", "whatsapp": "01229877550", "alt": "", "hours": "", "page": "", "source": "https://www.shops1000.com/EG/Alexandria/102747692682659/", "products": [{"name": "جهاز أكسجين ٢ مخرج بشاشة و٥ سرعات", "category": "gear", "price": 225, "unit": "قطعة", "desc": "سعر منشور من المحل ٠٨/٠٢/٢٠٢٥", "note": ""}]}, {"id": "s24", "name": "الصياد (الدخيلة)", "area": "الدخيلة", "address": "ش مسجد علام، متفرع من الطريق", "phone": "01208860666", "whatsapp": "01208860666", "alt": "", "hours": "", "page": "", "source": "https://roaya-eg.com/makan/", "products": []}, {"id": "s25", "name": "الصياد حودة راغب للطعوم وأدوات الصيد", "area": "الدخيلة", "address": "جنب مدرسة الدخيلة الابتدائية المشتركة، الدخيلة", "phone": "01211800830", "whatsapp": "01211800830", "alt": "", "hours": "", "page": "", "source": "https://roaya-eg.com/tasnif/mastlzmat-al-sid-al-bahri", "products": []}, {"id": "s26", "name": "مكاوي لأدوات الصيد", "area": "القباري (خارج الشريط)", "address": "القباري، بجوار سلطنة القباري — فرع ٢: محمد نجيب، 4 ش علي باشا إبراهيم", "phone": "01018420409", "whatsapp": "01018420409", "alt": "", "hours": "", "page": "", "source": "https://www.globuya.com/EG/Alexandria/443903449719289/", "products": [{"name": "بوصة صيد ٥.٤٠ م وزن ٢٤٠ جم", "category": "gear", "price": 600, "unit": "قطعة", "desc": "سعر منشور من المحل ١١/١١/٢٠٢٦", "note": ""}, {"name": "جرس إنذار للعض (بايت ألارم)", "category": "gear", "price": 100, "unit": "قطعة", "desc": "سعر منشور من المحل ٣١/١٠/٢٠٢٦", "note": ""}]}, {"id": "s27", "name": "حودة الدودح / شبكة وسنارة", "area": "الحضرة القبلية (خارج الشريط)", "address": "18 ش ابن ملاعب، بجوار مسجد النصر، أمام شركة كابو", "phone": "01277968867", "whatsapp": "01277968867", "alt": "", "hours": "", "page": "", "source": "https://www.globuya.com/EG/Alexandria/100744049438480/", "products": []}, {"id": "s28", "name": "Happy Fishing لأدوات الصيد", "area": "محرم بك (خارج الشريط)", "address": "10 ش جعفر متفرع من زين العابدين والرصافة، بجوار مسجد الروضة", "phone": "01000773738", "whatsapp": "01000773738", "alt": "", "hours": "", "page": "", "source": "https://www.shops1000.com/EG/Alexandria/717207551479719/", "products": [{"name": "سنار كرون رجل دبانه ذهبي", "category": "gear", "price": 25, "unit": "باكو", "desc": "سعر منشور من المحل ٠٤/٠٧/٢٠٢٦", "note": ""}]}, {"id": "s29", "name": "Fish Finder — فيش فيندر", "area": "محرم بك (خارج الشريط)", "address": "أمام مسجد الخليل، ش سيدهم متفرع من ش جرين، خلف المستشفى القبطي", "phone": "01060001494", "whatsapp": "01060001494", "alt": "", "hours": "", "page": "", "source": "https://www.shops1000.com/EG/Alexandria/111825778047704/", "products": []}, {"id": "s30", "name": "الرشيدى لأدوات صيد الأسماك", "area": "محرم بك (خارج الشريط)", "address": "ش الشهيدة أم صابر", "phone": "01221362265", "whatsapp": "01221362265", "alt": "", "hours": "", "page": "", "source": "https://roaya-eg.com/makan/", "products": []}, {"id": "s31", "name": "سمكة لأدوات الصيد", "area": "الإبراهيمية (خارج الشريط)", "address": "8 ش الكوتاهية، خلف دوران سانتا", "phone": "01212141116", "whatsapp": "01212141116", "alt": "", "hours": "", "page": "", "source": "https://roaya-eg.com/makan/samkh-ladwat-sid-al-asmak-al-abrahimya", "products": []}, {"id": "s32", "name": "محمد الحوت — أدوات صيد وطعوم وأسماك", "area": "كليوباترا", "address": "30 ش طه حمادي، كليوباترا", "phone": "01559531000", "whatsapp": "01559531000", "alt": "", "hours": "١٠ص – ١٠م", "page": "", "source": "", "products": []}, {"id": "s33", "name": "محل عماد بحرية", "area": "الورديان / مينا البصل", "address": "ش الطبيبي — بجوار معهد عبد الغفار — الأستناوي، الورديان", "phone": "01225721432", "whatsapp": "01225721432", "alt": "", "hours": "", "page": "", "source": "https://roaya-eg.com/makan/mahl-amad-bahrya-ladwat-sid-al-samk-qasm-mina-al-basl", "products": [{"name": "سنون صيد Orca", "category": "gear", "price": 30, "unit": "باكو", "desc": "سعر من بوستر المحل", "note": ""}]}]};
+const SB = {url:"https://nssswzdfmdkdjtunlmbp.supabase.co", key:"sb_publishable_n5-v94t5V4XQrB6OrXequg_v1zranSA"};
+const AREAS = ["كل المناطق", ...new Set(SEED.shops.map(s=>s.area))];
+const CATS = [["all","الكل"],["bait","طعوم"],["gear","أدوات صيد"]];
+let state = {tab:"shops", q:"", area:"كل المناطق", cat:"all"};
+let DATA = {shops: SEED.shops.slice(), source:"local"};
+
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ARD = "٠١٢٣٤٥٦٧٨٩";
+const ar = n => String(n).replace(/[0-9]/g, d => ARD[+d]);
+const money = n => ar(Number(n).toLocaleString("en-US",{maximumFractionDigits:2}));
+const initial = n=>{const t=(n||"").trim(); return t? t.replace(/^(محل|معرض|شركة|محلات)\s+/,"").charAt(0):"؟"};
+function waLink(phone, text){
+  const p = String(phone||"").replace(/\D/g,"");
+  const intl = p.startsWith("0") ? "20"+p.slice(1) : p;
+  return "https://wa.me/"+intl+"?text="+encodeURIComponent(text);
+}
+function shopWa(s){return s.whatsapp||"";}
+function productWa(s,p){
+  return waLink(shopWa(s), "السلام عليكم، أنا من تطبيق بحر 🎣\nعايز أعرف سعر ومواعيد «"+p.name+"» عندكم.");
+}
+function shopWaMsg(s){
+  return waLink(shopWa(s), "السلام عليكم، أنا من تطبيق بحر 🎣\nعايز أعرف المنتجات المتاحة عندكم والأسعار.");
+}
+function priceHtml(p){
+  if(p.price && Number(p.price)>0) return '<span class="price">'+money(p.price)+' ج.م <small>/ '+esc(p.unit||"قطعة")+'</small></span>';
+  return '<span class="ask">السعر يتحدد من المحل</span>';
+}
+function allProducts(){
+  const out=[];
+  DATA.shops.forEach(s=>s.products.forEach(p=>out.push({p,s})));
+  return out;
+}
+function matchShop(s){
+  const q=state.q.trim();
+  if(state.area!=="كل المناطق" && s.area!==state.area) return false;
+  if(!q) return true;
+  const hay=(s.name+" "+s.area+" "+s.address+" "+s.products.map(p=>p.name).join(" ")).toLowerCase();
+  return hay.includes(q.toLowerCase());
+}
+function render(){
+  const app=$("#app");
+  const route=location.hash||"#/";
+  if(route==="#/products") state.tab="products";
+  const sel=$("#area");
+  if(sel.options.length!==AREAS.length) sel.innerHTML=AREAS.map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join("");
+  sel.value=state.area;
+  $("#chips").style.display = state.tab==="products" ? "flex" : "none";
+  $("#chips").innerHTML = state.tab==="products"
+    ? CATS.map(([v,l])=>'<div class="chip'+(state.cat===v?" on":"")+'" data-cat="'+v+'">'+l+'</div>').join("")
+    : '<div class="chip on" style="visibility:hidden">—</div>';
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===state.tab));
+  if(route.startsWith("#/shop/")){ renderShop(route.split("/")[2]); return; }
+  if(state.tab==="products"){ renderProducts(); return; }
+  renderShops();
+}
+function renderShops(){
+  const list=DATA.shops.filter(matchShop);
+  const totalP=allProducts().length;
+  $("#counts").textContent = ar(DATA.shops.length)+" محل · "+ar(totalP)+" منتج · إسكندرية";
+  let h='<div class="hero"><b>محلات أدوات الصيد والطعوم في إسكندرية</b><p>اختار المحل، شوف اللي عنده، وكلّمه على واتساب أو بالتليفون على طول. المنتجات اللي ليها سعر مكتوب هي أسعار منشورة من المحل.</p></div>';
+  h+='<h2 class="sec">المحلات ('+ar(list.length)+')</h2>';
+  if(!list.length) h+='<div class="empty">مفيش محل بالاسم ده. جرّب كلمة تانية.</div>';
+  else h+='<div class="grid">'+list.map(s=>{
+    const n=s.products.length;
+    return '<a class="card shopcard" href="#/shop/'+s.id+'">'
+      +'<div class="avatar">'+esc(initial(s.name))+'</div>'
+      +'<div style="flex:1">'
+      +'<h3>'+esc(s.name)+'</h3>'
+      +'<div class="meta">'+esc(s.area)+(s.hours?' · '+esc(s.hours):'')+'</div>'
+      +'<div class="meta">'+(n? ar(n)+' منتج مسجّل':'لسه مفيش منتجات مسجّلة')+(shopWa(s)?'':' · تليفون أرضي')+'</div>'
+      +'</div></a>';
+  }).join("")+'</div>';
+  $("#app").innerHTML=h;
+}
+function renderProducts(){
+  const q=state.q.trim().toLowerCase();
+  let list=allProducts();
+  if(state.cat!=="all") list=list.filter(x=>x.p.category===state.cat);
+  if(state.area!=="كل المناطق") list=list.filter(x=>x.s.area===state.area);
+  if(q) list=list.filter(x=>(x.p.name+" "+x.s.name+" "+(x.p.desc||"")).toLowerCase().includes(q));
+  $("#counts").textContent = ar(DATA.shops.length)+" محل · "+ar(allProducts().length)+" منتج · إسكندرية";
+  let h='<h2 class="sec">المنتجات والأسعار ('+list.length+')</h2>';
+  if(!list.length) h+='<div class="empty">مفيش منتج مطابق. جرّب كلمة تانية، أو افتح صفحة المحل وكلّمه على واتساب.</div>';
+  else h+='<div class="grid">'+list.map(({p,s})=>{
+    return '<div class="card pcard">'
+      +'<h3>'+esc(p.name)+'</h3>'
+      +'<div class="shop">'+esc(s.name)+' · '+esc(s.area)+'</div>'
+      +(p.desc?'<p>'+esc(p.desc)+'</p>':'')
+      +'<div style="margin-top:8px">'+priceHtml(p)+'</div>'
+      +'<div class="btnrow">'
+      +(shopWa(s)?'<a class="btn wa" target="_blank" rel="noopener" href="'+productWa(s,p)+'">اسأل على واتساب</a>':'')
+      +'<a class="btn call" href="tel:'+esc(s.phone)+'">اتصل بالمحل</a>'
+      +'</div></div>';
+  }).join("")+'</div>';
+  $("#app").innerHTML=h;
+}
+function renderShop(id){
+  const s=DATA.shops.find(x=>x.id===id);
+  if(!s){location.hash="#/";return;}
+  const byCat={bait:[],gear:[]};
+  s.products.forEach(p=>(byCat[p.category]||byCat.gear).push(p));
+  $("#counts").textContent = s.name;
+  let h='<a class="back" href="#/">‹ كل المحلات</a>';
+  h+='<div class="card"><div style="display:flex;gap:12px;align-items:center">'
+    +'<div class="avatar" style="width:56px;height:56px;flex:0 0 56px;font-size:23px">'+esc(initial(s.name))+'</div>'
+    +'<div><div class="name">'+esc(s.name)+'</div><div class="meta">'+esc(s.area)+'</div></div></div>'
+    +'<div class="kv"><b>العنوان</b><span>'+esc(s.address)+'</span></div>'
+    +'<div class="kv"><b>التليفون</b><span dir="ltr">'+esc(s.phone)+(s.alt?' · '+esc(s.alt):'')+'</span></div>'
+    +(s.hours?'<div class="kv"><b>المواعيد</b><span>'+esc(s.hours)+'</span></div>':'')
+    +'<div class="btnrow">'
+    +(shopWa(s)?'<a class="btn wa" target="_blank" rel="noopener" href="'+shopWaMsg(s)+'">كلّمه على واتساب</a>':'')
+    +'<a class="btn call" href="tel:'+esc(s.phone)+'">اتصل</a></div>'
+    +'<div class="note">الأسعار والأصناف بتتأكد من المحل قبل الطلب. بحر دليل ومكان للعرض، والدفع والتعامل مع المحل نفسه.</div>'
+    +'</div>';
+  if(!s.products.length){
+    h+='<div class="empty" style="margin-top:14px">لسه مفيش منتجات مسجّلة للمحل ده.<br>كلّمه على واتساب واسأله عن اللي عنده والأسعار.</div>';
+  } else {
+    ["bait","gear"].forEach(cat=>{
+      if(!byCat[cat].length) return;
+      h+='<h2 class="sec">'+(cat==="bait"?"طعوم":"أدوات صيد")+' ('+ar(byCat[cat].length)+')</h2><div class="grid">';
+      h+=byCat[cat].map(p=>'<div class="card pcard"><h3>'+esc(p.name)+'</h3>'
+        +(p.desc?'<p>'+esc(p.desc)+'</p>':'')
+        +'<div style="margin-top:8px">'+priceHtml(p)+'</div>'
+        +'<div class="btnrow">'
+        +(shopWa(s)?'<a class="btn wa" target="_blank" rel="noopener" href="'+productWa(s,p)+'">اسأل على واتساب</a>':'')
+        +'<a class="btn call" href="tel:'+esc(s.phone)+'">اتصل</a></div></div>').join("");
+      h+='</div>';
+    });
+  }
+  $("#app").innerHTML=h;
+}
+/* events */
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".tab");
+  if(t){state.tab=t.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));location.hash="#/";render();return;}
+  const c=e.target.closest(".chip");
+  if(c&&c.dataset.cat){state.cat=c.dataset.cat;render();return;}
+});
+$("#q").addEventListener("input",e=>{state.q=e.target.value;render();});
+document.addEventListener("change",e=>{if(e.target.id==="area"){state.area=e.target.value;render();}});
+window.addEventListener("hashchange",render);
+/* optional live data from Supabase */
+async function boot(){
+  render();
+  try{
+    const h={apikey:SB.key,Authorization:"Bearer "+SB.key};
+    const [mr,pr]=await Promise.all([
+      fetch(SB.url+"/rest/v1/merchants?select=id,name,phone,address,status",{headers:h}).then(r=>r.json()),
+      fetch(SB.url+"/rest/v1/products?select=id,name,category,price_egp,unit,stock,description,merchant_id&active=eq.true",{headers:h}).then(r=>r.json())
+    ]);
+    if(Array.isArray(mr)&&Array.isArray(pr)&&mr.length&&pr.length){
+      const byId={};
+      const shops=mr.map((m,i)=>{
+        const seed=SEED.shops.find(s=>s.name===m.name);
+        const shop=Object.assign({id:"d"+(i+1),name:m.name,area:seed?seed.area:"إسكندرية",address:m.address||"",
+          phone:m.phone||"",whatsapp:seed?seed.whatsapp:(m.phone||""),alt:seed?seed.alt:"",hours:seed?seed.hours:"",
+          page:seed?seed.page:"",products:[]},seed?{area:seed.area,hours:seed.hours}:{});
+        shop.id="d"+(i+1); byId[m.id]=shop; return shop;
+      });
+      pr.forEach(p=>{const s=byId[p.merchant_id]; if(s) s.products.push({name:p.name,category:p.category,price:p.price_egp,unit:p.unit,desc:p.description||""});});
+      DATA={shops:shops,source:"supabase"};
+      $("#src").textContent="Supabase (لايف)";
+      render();
+    }
+  }catch(e){/* keep local data */}
+}
+boot();
+</script>
+</body>
+</html>
