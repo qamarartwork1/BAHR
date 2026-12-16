@@ -1049,43 +1049,48 @@ async function ask() {
   const o = $("#ao"),
     t = SP[sel],
     A = astro(new Date(), t.la, t.lo);
-  let sm = null;
-  try {
-    sm = await window.claude.use("sample");
-  } catch (e) {}
-  if (!sm) {
-    o.textContent = "المساعد غير متاح هنا.";
-    return;
-  }
+  if (!sess) return need("سجّل دخولك عشان تستخدم مساعد بحر");
+  const q = (($("#aiq") && $("#aiq").value) || "").trim();
   o.textContent = "جارٍ التفكير...";
-  const q =
-    "أنت مساعد صيد مصري محترف. أجب بالعربية المصرية في 6 أسطر كحد أقصى ودون اختلاق أرقام.\nالموقع: " +
-    t.n +
-    " بالإسكندرية. التاريخ: " +
-    new Date().toLocaleDateString("ar-EG") +
-    ". القمر: " +
-    moon(A.age) +
-    ". شروق " +
-    f(A.rise) +
-    " غروب " +
-    f(A.set) +
-    ".\nظروف أدخلها المستخدم: رياح " +
-    (cond.w ?? "غير مدخلة") +
-    " عقدة، موج " +
-    (cond.h ?? "غير مدخل") +
-    " م.\nاذكر أنسب الأنواع والطعوم والعدة والربطة لهذا الموقع والموسم، ثم تنبيه سلامة إن لزم، وبيّن أنها نصيحة عامة وليست توقعاً مؤكداً.";
   try {
-    await sm(q, {
-      modelTier: "quick",
-      onText: ({ text }) => {
-        o.textContent = text;
+    const tok = await freshToken();
+    const r = await fetch(SB.url.replace(/\/$/, "") + "/functions/v1/bahr-ask", {
+      method: "POST",
+      headers: {
+        apikey: SB.key,
+        Authorization: "Bearer " + tok,
+        "Content-Type": "application/json",
       },
+      body: JSON.stringify({
+        question: q,
+        ctx: {
+          spot: t.n,
+          date: new Date().toLocaleDateString("ar-EG"),
+          moon: moon(A.age),
+          sunrise: f(A.rise),
+          sunset: f(A.set),
+          wind: cond.w == null ? "" : cond.w,
+          wave: cond.h == null ? "" : cond.h,
+        },
+      }),
     });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) {
+      o.textContent = "";
+      return need("سجّل دخولك عشان تستخدم مساعد بحر");
+    }
+    if (r.status === 429 && d.error === "cap") {
+      o.textContent =
+        "وصلت للحد اليومي (" + (d.cap || 12) + " سؤال). جرّب تاني بكرة.";
+      return;
+    }
+    if (!r.ok || !d.answer) {
+      o.textContent = "المساعد مشغول دلوقتي. جرّب بعد شوية.";
+      return;
+    }
+    o.textContent = d.answer;
   } catch (e) {
-    o.textContent =
-      e && e.code == "not_granted"
-        ? "تم رفض الإذن."
-        : "تعذر الحصول على رد الآن.";
+    o.textContent = "تعذر الاتصال. جرّب تاني.";
   }
 }
 async function saveCatch() {
@@ -1583,7 +1588,7 @@ function sheet() {
 <div class="row"><span>الرياح</span><b>${fm(E.w)} عقدة${l && l.gust != null ? " · هبات " + fm(l.gust, "", 0) : ""}</b></div><div class="row"><span>الموج</span><b>${fm(E.h)} م${l && l.wper != null ? " · " + fm(l.wper, "", 0) + " ث" : ""}</b></div><div class="row"><span>حرارة الماء · الضغط</span><b>${fm(l && l.sst, "°")} · ${fm(l && l.pres, "", 0)} hPa</b></div>
 <p class="demo" style="margin:4px 0 0">${l ? `المصدر: Open-Meteo · ${f(new Date(l.t))}. ` : "جارٍ تحميل الطقس أو غير متاح. "}${ATTR}</p>
 <button class="btn" id="dt" style="margin-top:8px">${det ? "إخفاء" : "عرض"} تفاصيل المنطقة</button>
-${det ? `<div style="margin-top:12px"><div class="flex"><div style="text-align:center">${ring(sc.s)}<div class="mute">الملاءمة</div></div><div style="text-align:center">${ring(sc.c)}<div class="mute">الثقة</div></div></div><p class="mute">${sc.ev.join(" · ")}</p><div class="row"><span>الطعم الشائع</span><b>${t.b}</b></div>${window.claude && window.claude.use ? `<button class="btn c" id="ai" style="margin-top:8px">اسأل مساعد بحر</button><div id="ao" class="mute" style="white-space:pre-wrap;margin-top:8px"></div>` : ""}</div>` : ""}`;
+${det ? `<div style="margin-top:12px"><div class="flex"><div style="text-align:center">${ring(sc.s)}<div class="mute">الملاءمة</div></div><div style="text-align:center">${ring(sc.c)}<div class="mute">الثقة</div></div></div><p class="mute">${sc.ev.join(" · ")}</p><div class="row"><span>الطعم الشائع</span><b>${t.b}</b></div><button class="btn c" id="ai" style="margin-top:8px">اسأل مساعد بحر</button><input id="aiq" placeholder="سؤال (اختياري): الطعم؟ الربطة؟ الوقت؟" style="margin-top:8px"><div id="ao" class="mute" style="white-space:pre-wrap;margin-top:8px"></div></div>` : ""}`;
 }
 function updateSheet() {
   const el = $("#sheet");
@@ -1891,10 +1896,10 @@ function cleanCart() {
   let ch = false;
   Object.keys(cart).forEach((k) => {
     const q = PBY(k);
-    if (!q || q.stock < 1) {
+    if (!q) {
       delete cart[k];
       ch = true;
-    } else if (cart[k] > q.stock) {
+    } else if (q.stock > 0 && cart[k] > q.stock) {
       cart[k] = q.stock;
       ch = true;
     }
@@ -1976,7 +1981,7 @@ const SEED_SHOPS = [
     {name:"بوص تشويح ٥ م فيبر كاست ويت ١٠٠–١٥٠ جم", category:"gear", price:460, unit:"قطعة",
      desc:"عرض بدل ٥٠٠ ج — سعر منشور من المحل"}]}
 ];
-let SHOPS = SEED_SHOPS, stShop = null, stQ = "", stArea = "كل المحلات";
+let SHOPS = SEED_SHOPS, stShop = null, stQ = "", stArea = "كل المحلات", stSell = false;
 const ST_AREAS = () => ["كل المحلات", ...new Set(SHOPS.map((s) => s.area))];
 const waLink = (phone, text) => {
   const n = String(phone || "").replace(/\D/g, "");
@@ -2001,7 +2006,10 @@ function stProduct(s, p) {
   return '<div class="card">' + (p.img ? '<img class="pi" style="aspect-ratio:16/10;margin-bottom:8px" src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' : "") + '<h3 style="font-size:16px;color:var(--ink)">' + esc(p.name) + '</h3>' +
     '<div class="mute">' + esc(s.name) + ' · ' + esc(s.area) + '</div>' +
     (p.desc ? '<div class="mute" style="margin-top:4px">' + esc(p.desc) + '</div>' : "") +
-    '<div style="margin-top:8px">' + stPrice(p) + '</div>' + stBtns(s, p) + '</div>';
+    '<div style="margin-top:8px">' + stPrice(p) + '</div>' +
+    (p.id ? '<button class="btn" data-order="' + esc(p.id) + '" style="margin-top:8px">اطلب من التطبيق</button>' +
+      (cart[p.id] ? '<div class="mute" style="margin-top:4px">في السلة: ' + cart[p.id] + '</div>' : "") : "") +
+    stBtns(s, p) + '</div>';
 }
 function stShopPage(s) {
   let h = '<button class="chip" data-shopback="1" style="margin-bottom:10px">‹ كل المحلات</button>';
@@ -2039,10 +2047,47 @@ async function loadShops() {
     p.forEach((x) => { const sh = by[x.merchant_id]; if (!sh) return;
       const seed = SEED_SHOPS.find((s) => s.name === sh.name);
       const sp = seed ? (seed.products || []).find((q) => q.name === x.name) : null;
-      sh.products.push({name: x.name, category: x.category, price: x.price_egp, unit: x.unit, desc: x.description || "", img: sp ? sp.img : ""}); });
+      sh.products.push({id: x.id, name: x.name, category: x.category, price: x.price_egp, unit: x.unit, stock: x.stock, desc: x.description || "", img: sp ? sp.img : ""}); });
     SHOPS = list;
     if (tab == 4) { R.keep = true; R(); }
   } catch (e) {}
+}
+async function saveShop() {
+  const g = (i) => ($(i).value || "").trim(),
+    n = g("#sm_n"),
+    a = g("#sm_a"),
+    p = g("#sm_p"),
+    r = g("#sm_r"),
+    m = $("#sm_m");
+  if (!sess) return need("سجّل دخولك عشان تسجّل محلك في بحر");
+  if (n.length < 2) return (m.textContent = "اكتب اسم المحل");
+  if (a.length < 5) return (m.textContent = "اكتب العنوان بالتفصيل");
+  if (p.replace(/\D/g, "").length < 8) return (m.textContent = "اكتب رقم موبايل صحيح");
+  m.textContent = "جارٍ الإرسال...";
+  try {
+    const t = await freshToken();
+    await sb("/rest/v1/merchants", {
+      method: "POST",
+      token: t,
+      h: { Prefer: "return=minimal" },
+      body: {
+        name: n,
+        phone: p,
+        whatsapp: p,
+        address: a,
+        area: r || null,
+        status: "pending",
+        owner_id: sess.user.id,
+        owner_name: (prof && prof.display_name) || null,
+      },
+    });
+    stSell = false;
+    R.keep = true;
+    toast("وصلنا طلبك، هنراجعه وننشره");
+    return R();
+  } catch (e) {
+    m.textContent = "تعذر إرسال الطلب. حاول تاني.";
+  }
 }
 document.addEventListener("input", (e) => {
   if (e.target && e.target.id === "stq") { stQ = e.target.value; R.keep = true; R(); }
@@ -2064,7 +2109,12 @@ function VS() {
     h += '<input id="stq" placeholder="دوّر على محل…" value="' + esc(stQ) + '">';
     h += '<div class="chips">' + ST_AREAS().map((a) => '<button class="chip ' + (a === stArea ? "on" : "") + '" data-starea="' + esc(a) + '">' + esc(a) + '</button>').join("") + '</div>';
     h += L.length ? L.map(stCard).join("") : '<div class="card mute">مفيش محل بالاسم ده.</div>';
-    h += '<div class="card"><h3>للتجار</h3><div class="mute">عايز محلك يبقى هنا؟ نعملك صفحة كاملة بالصور والأسعار. المنتجات المحظورة: أي وسيلة صيد مخالفة للقانون.</div></div>';
+    h += stSell
+      ? '<div class="card"><h3>سجّل محلك في بحر</h3><div class="mute">اكتب بيانات المحل، وهنراجعها قبل ما تظهر في المتجر.</div>' +
+        '<input id="sm_n" placeholder="اسم المحل"><input id="sm_a" placeholder="العنوان بالتفصيل"><input id="sm_p" type="tel" placeholder="رقم الموبايل / واتساب"><input id="sm_r" placeholder="المنطقة (مثال: العجمي)">' +
+        '<div id="sm_m" style="color:var(--red);min-height:20px;font-size:13px"></div>' +
+        '<button class="btn" id="sm_s">ابعت الطلب</button></div>'
+      : '<div class="card"><h3>للتجار</h3><div class="mute">عايز محلك يبقى هنا؟ نعملك صفحة كاملة بالصور والأسعار. المنتجات المحظورة: أي وسيلة صيد مخالفة للقانون.</div><button class="btn" data-sell="1" style="margin-top:8px">سجّل محلك في بحر</button></div>';
     return h;
   }
   if (sub === 1) {
@@ -3038,13 +3088,11 @@ $("#v").onclick = (e) => {
   let x;
   if (g("[data-soon]")) return toast("قريباً في النسخة الكاملة");
   if (g("[data-ai]")) {
-    if (window.claude && window.claude.use) {
-      tab = 1;
-      det = true;
-      R.fresh = true;
-      return R();
-    }
-    return toast("المساعد متاح داخل Claude أو في النسخة الكاملة");
+    if (!sess) return need("سجّل دخولك عشان تستخدم مساعد بحر");
+    tab = 1;
+    det = true;
+    R.fresh = true;
+    return R();
   }
   if ((x = g("[data-at]"))) {
     authTab = x.dataset.at;
@@ -3160,6 +3208,21 @@ $("#v").onclick = (e) => {
   }
   if ((x = g("[data-fl]"))) {
     fl = ["m", "f", "r"][+x.dataset.fl];
+    return R();
+  }
+  if (g("[data-sell]")) {
+    if (!sess) return need("سجّل دخولك عشان تسجّل محلك في بحر");
+    stSell = true;
+    R.keep = true;
+    return R();
+  }
+  if (g("#sm_s")) return saveShop();
+  if ((x = g("[data-order]"))) {
+    if (!sess) return need("سجّل دخولك عشان تطلب من المتجر");
+    cart[x.dataset.order] = (cart[x.dataset.order] || 0) + 1;
+    SV("bcart", cart);
+    toast("اتضاف للسلة");
+    R.keep = true;
     return R();
   }
   if (g("[data-shop]")) { stShop = g("[data-shop]").dataset.shop; stQ = ""; R.keep = true; return R(); }
