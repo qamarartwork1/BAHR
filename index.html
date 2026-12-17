@@ -3099,6 +3099,33 @@ async function doLogout() {
   R.keep = true;
   R();
 }
+function googleAuth(){
+  if(!sbOK())return;
+  var back=location.origin+location.pathname;
+  location.href=SB.url.replace(/\/$/,"")+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(back);
+}
+async function googleReturn(){
+  var hs=location.hash&&location.hash.charAt(0)==="#"?location.hash.slice(1):"";
+  if(!hs||hs.indexOf("access_token=")<0)return false;
+  var p={};
+  hs.split("&").forEach(function(kv){var k=kv.indexOf("=");if(k>0)p[decodeURIComponent(kv.slice(0,k))]=decodeURIComponent(kv.slice(k+1));});
+  if(!p.access_token)return false;
+  try{
+    var u=await sb("/auth/v1/user",{token:p.access_token});
+    setSession({access_token:p.access_token,refresh_token:p.refresh_token,expires_in:Number(p.expires_in)||3600,user:u});
+    try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+    await loadProfile();
+    track("login");
+    authDone();
+    return true;
+  }catch(e){
+    try{history.replaceState(null,"",location.pathname+location.search);}catch(_){}
+    authMsg="تعذر إكمال الدخول بجوجل. جرّب تاني.";
+    authOK=false;tab=5;sub=0;R.fresh=true;R();
+    return false;
+  }
+}
+setTimeout(function(){googleReturn();},0);
 function authCard() {
   if (!sbOK())
     return '<div class="card"><h3>الحساب</h3><div class="mute">خدمة الحسابات غير مفعّلة بعد.</div></div>';
@@ -3108,7 +3135,7 @@ function authCard() {
     return `<div class="card"><div class="flex"><img class="bd" alt="" src="${IMG.b0}"><div style="flex:1"><h3 style="margin:0">${esc(nm)} <span class="tag">${rl}</span></h3><div class="mute">${esc(sess.user.email || "")}</div><div class="mute" style="color:var(--ok)">● مسجّل الدخول</div></div></div><button class="btn o" id="al" style="margin-top:10px">تسجيل الخروج</button></div>`;
   }
   const up = authTab === "up";
-  return `<div class="card" id="authf"><h3>${up ? "إنشاء حساب" : "تسجيل الدخول"}</h3><div class="chips" style="margin:0 0 8px"><button class="chip ${up ? "" : "on"}" data-at="in">دخول</button><button class="chip ${up ? "on" : ""}" data-at="up">حساب جديد</button></div>${up ? '<input id="an" placeholder="الاسم" autocomplete="name" maxlength="40">' : ""}<input id="ae" type="email" placeholder="البريد الإلكتروني" autocomplete="email" inputmode="email"><input id="ap" type="password" placeholder="كلمة المرور${up ? " (8 أحرف على الأقل)" : ""}" autocomplete="${up ? "new-password" : "current-password"}"><div id="am" style="min-height:22px;font-size:14px;color:${authOK ? "var(--ok)" : "var(--red)"}">${esc(authMsg)}</div><button class="btn" id="as">${up ? "إنشاء الحساب" : "تسجيل الدخول"}</button><p class="demo" style="margin:8px 0 0">التصفح والمتجر متاحان للجميع. التسجيل مطلوب لإرسال الطلبات.</p></div>`;
+  return `<div class="card" id="authf"><h3>${up ? "إنشاء حساب" : "تسجيل الدخول"}</h3><div class="chips" style="margin:0 0 8px"><button class="chip ${up ? "" : "on"}" data-at="in">دخول</button><button class="chip ${up ? "on" : ""}" data-at="up">حساب جديد</button></div>${up ? '<input id="an" placeholder="الاسم" autocomplete="name" maxlength="40">' : ""}<input id="ae" type="email" placeholder="البريد الإلكتروني" autocomplete="email" inputmode="email"><input id="ap" type="password" placeholder="كلمة المرور${up ? " (8 أحرف على الأقل)" : ""}" autocomplete="${up ? "new-password" : "current-password"}"><div id="am" style="min-height:22px;font-size:14px;color:${authOK ? "var(--ok)" : "var(--red)"}">${esc(authMsg)}</div><button class="btn" id="as">${up ? "إنشاء الحساب" : "تسجيل الدخول"}</button><button class="btn o" id="ag" style="margin-top:8px">الدخول بحساب Google</button><p class="demo" style="margin:8px 0 0">التصفح والمتجر متاحان للجميع. التسجيل مطلوب لإرسال الطلبات.</p></div>`;
 }
 $("#v").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target.closest && e.target.closest("#authf")) {
@@ -3922,6 +3949,7 @@ $("#v").onclick = (e) => {
   }
   if (g("#ai")) return askBahr();
   if (g("#lg")) return saveCatch();
+  if (g("#ag")) return googleAuth();
 };
 $("#v").addEventListener("input", (e) => {
   if (e.target && e.target.id === "gq") {
@@ -3957,7 +3985,41 @@ $("#inst").onclick = async () => {
   dip = null;
   $("#inst").hidden = true;
 };
-(function(){var g=document.getElementById("ig8");if(!g)return;try{var sa=false;try{sa=(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches)||navigator.standalone===true;}catch(e){}if(sa){g.parentNode.removeChild(g);return;}document.body.classList.add("ig8-lock");var b=document.getElementById("ig8b"),st=document.getElementById("ig8s"),h=document.getElementById("ig8h");var ua=navigator.userAgent||"";var ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var inapp=/WhatsApp|FBAN|FBAV|Instagram|Line\/|Telegram|Twitter|Snapchat/i.test(ua);if(inapp){b.hidden=true;var w=document.getElementById("ig8w");if(w)w.hidden=false;}var bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();bip=e;});function done(){document.body.classList.remove("ig8-lock");if(g.parentNode)g.parentNode.removeChild(g);}addEventListener("appinstalled",done);b.onclick=async function(){ if(bip){var ev=bip;bip=null;ev.prompt();var rr=null;try{rr=await ev.userChoice;}catch(e){}  if(rr&&rr.outcome==="accepted"){done();}else{h.hidden=false;h.textContent="التثبيت ماتمّش. دوس «تثبيت التطبيق» تاني.";}return;} if(inapp){h.hidden=false;h.textContent="انت جوه متصفح جوه تطبيق. اضغط ⋮ أو ⋯ فوق واختار «فتح في المتصفح»، وبعدها ثبّت من هناك.";return;} st.hidden=false;b.hidden=true; if(!ios){h.hidden=false;h.textContent="من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";}};}catch(e){try{g.parentNode.removeChild(g);document.body.classList.remove("ig8-lock");}catch(_){}}})();if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+(function(){var g=document.getElementById("ig8");if(!g)return;try{
+var sa=false;try{sa=(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches)||navigator.standalone===true;}catch(e){}
+function kill(){document.body.classList.remove("ig8-lock");if(g.parentNode)g.parentNode.removeChild(g);}
+if(sa){kill();return;}
+var skipped=false;try{skipped=localStorage.getItem("ig8skip")==="1";}catch(e){}
+if(skipped){kill();return;}
+document.body.classList.add("ig8-lock");
+var b=document.getElementById("ig8b"),st=document.getElementById("ig8s"),h=document.getElementById("ig8h");
+var box=g.querySelector(".ig8-in");
+if(box){
+ var css=document.createElement("style");
+ css.textContent="#ig8 .ig8-skip{width:100%;min-height:50px;background:transparent;border:1px solid rgba(93,215,239,.35);border-radius:16px;color:#bcd8e6;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:4px}";
+ document.head.appendChild(css);
+ var sk=document.createElement("button");
+ sk.id="ig8skip";sk.type="button";sk.className="ig8-skip";sk.textContent="كمّل من غير تثبيت";
+ sk.onclick=function(){try{localStorage.setItem("ig8skip","1");}catch(e){}kill();};
+ box.appendChild(sk);
+}
+var ua=navigator.userAgent||"";
+var ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var inapp=/WhatsApp|FBAN|FBAV|Instagram|Line\/|Telegram|Twitter|Snapchat/i.test(ua);
+if(inapp){if(b)b.hidden=true;var w=document.getElementById("ig8w");if(w)w.hidden=false;}
+var bip=null;
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();bip=e;});
+addEventListener("appinstalled",function(){try{localStorage.setItem("ig8skip","1");}catch(e){}kill();});
+if(b)b.onclick=async function(){
+ if(bip){var ev=bip;bip=null;ev.prompt();var rr=null;try{rr=await ev.userChoice;}catch(e){}
+  if(rr&&rr.outcome==="accepted"){kill();}
+  else if(h){h.hidden=false;h.textContent="التثبيت ماتمّش. دوس «تثبيت التطبيق» تاني، أو كمّل من غير تثبيت.";}
+  return;}
+ if(inapp){if(h){h.hidden=false;h.textContent="انت جوه متصفح جوه تطبيق. اضغط ⋮ أو ⋯ فوق واختار «فتح في المتصفح»، وبعدها ثبّت من هناك. أو كمّل من غير تثبيت.";}return;}
+ if(st)st.hidden=false;b.hidden=true;
+ if(!ios&&h){h.hidden=false;h.textContent="من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";}
+};
+}catch(e){try{g.parentNode.removeChild(g);document.body.classList.remove("ig8-lock");}catch(_){}}})();if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
   addEventListener("load", () =>
     navigator.serviceWorker.register("sw.js").catch(() => {}),
   );
