@@ -119,6 +119,21 @@ header{position:sticky;top:0;z-index:8;backdrop-filter:blur(16px);-webkit-backdr
 .zc{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:8px}.zc .ib{background:rgba(3,13,26,.88);border:1px solid var(--line)}
 .att{position:absolute;bottom:4px;right:6px;font-size:10px;color:#cfe;background:rgba(3,13,26,.7);padding:0 6px;border-radius:6px}
 .lay2{position:absolute;inset:0;pointer-events:none}
+.dcv{position:absolute;inset:0;pointer-events:none;z-index:2}
+.drd{position:absolute;z-index:6;transform:translate(-50%,-140%);background:rgba(3,13,26,.94);border:1px solid var(--cy);color:#eafcff;font-size:12px;padding:4px 9px;border-radius:10px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.drd b{color:var(--cy);font-size:13px}
+.dnote{font-size:11px;line-height:1.5;color:#9fc3cf;margin:6px 2px 0}
+.lay img{filter:grayscale(.42) brightness(.56) contrast(1.06) saturate(.55)}
+.dleg{position:absolute;left:10px;bottom:34px;z-index:5;display:flex;align-items:center;gap:8px;background:rgba(3,13,26,.74);border:1px solid rgba(0,229,255,.22);border-radius:9px;padding:4px 7px;font:600 9px/1 "Space Grotesk",sans-serif;color:#d8f4fb;pointer-events:none;direction:rtl}
+.dleg u{display:inline-flex;align-items:center;gap:3px;text-decoration:none}
+.dleg u i{display:block;width:12px;height:2px;border-radius:2px}
+.dnorth{position:absolute;right:10px;bottom:34px;z-index:5;width:20px;height:26px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:#cfeff7;font:700 9px/1 "Space Grotesk",sans-serif;pointer-events:none;text-shadow:0 1px 3px #000}
+.dnorth b{display:block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #7fe3ff;margin-bottom:2px}
+.map-scalebar{background:rgba(3,13,26,.62);border-radius:6px;padding:2px 6px}
+.pin.mini{transform:scale(.66);opacity:.75}
+.pin.mini .pl{display:none}
+.pinc{position:absolute;transform:translate(-50%,-50%);background:rgba(0,229,255,.16);border:1px solid var(--cy);color:#eafcff;font:700 11px/1 "Space Grotesk",sans-serif;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:4}
+.dnote a{color:var(--cy)}
 .ot{position:absolute;left:0;top:0;width:256px;height:256px;opacity:.7;pointer-events:none;background-repeat:no-repeat}
 textarea{font-family:inherit;resize:vertical}
 .md{position:fixed;inset:0;background:rgba(0,9,20,.72);z-index:90;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -1045,12 +1060,105 @@ const dist = (a, t) => {
     ),
   };
 };
+
+/* ===== دليل بحر: بحث محلي بدون إنترنت ===== */
+const GUIDE = { idx: null, ch: {}, ready: false, loading: null };
+function guideLoad() {
+  if (GUIDE.loading) return GUIDE.loading;
+  GUIDE.loading = (async () => {
+    try {
+      const r = await fetch("guide/index.json");
+      if (!r.ok) throw new Error("idx");
+      GUIDE.idx = await r.json();
+      const chs = (GUIDE.idx && GUIDE.idx.chapters) || [];
+      await Promise.all(
+        chs.map(async (c) => {
+          try {
+            const rr = await fetch(c.file);
+            if (rr.ok) GUIDE.ch[c.id] = await rr.json();
+          } catch (e) {}
+        }),
+      );
+      GUIDE.ready = Object.keys(GUIDE.ch).length > 0;
+    } catch (e) {
+      GUIDE.ready = false;
+    }
+    return GUIDE.ready;
+  })();
+  return GUIDE.loading;
+}
+function gnorm(v) {
+  return (v == null ? "" : String(v))
+    .toLowerCase()
+    .replace(/[\u0623\u0625\u0622]/g, "\u0627")
+    .replace(/\u0649/g, "\u064a")
+    .replace(/\u0629/g, "\u0647")
+    .replace(/[\u064b-\u0652\u0640]/g, "")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function guideSearch(q) {
+  const nq = gnorm(q);
+  if (!nq) return null;
+  const toks = nq.split(" ").filter((t) => t.length > 1);
+  if (!toks.length) return null;
+  let best = null,
+    bestScore = 0;
+  for (const cid in GUIDE.ch) {
+    const ch = GUIDE.ch[cid] || {};
+    for (const e of ch.entries || []) {
+      const hay = gnorm(
+        [e.title, e.title_en, e.summary, e.when, (e.steps || []).join(" "), e.notes, (e.keywords || []).join(" ")].join(" "),
+      );
+      const nt = gnorm(e.title + " " + (e.title_en || ""));
+      let sc = 0;
+      for (const t of toks) if (hay.indexOf(t) >= 0) sc += nt.indexOf(t) >= 0 ? 3 : 1;
+      if (sc > bestScore) {
+        bestScore = sc;
+        best = { entry: e, chapter: ch.title || "" };
+      }
+    }
+  }
+  if (!best || bestScore < 2) return null;
+  const e = best.entry;
+  const text =
+    e.passage ||
+    [e.title, e.summary, e.when ? "أمتى تستخدمها: " + e.when : "", (e.steps || []).length ? "الخطوات: " + e.steps.map((x, i) => i + 1 + ") " + x).join(" ") : "", e.notes ? "ملاحظة: " + e.notes : ""]
+      .filter(Boolean)
+      .join("\n");
+  return { id: e.id, title: e.title, chapter: best.chapter, text, entry: e, score: bestScore };
+}
+function guideHTML(m, tag) {
+  return (
+    '<span class="chip on">' + esc(tag || "من دليل بحر") + "</span>" +
+    '<div style="white-space:pre-wrap;margin-top:6px">' + esc(m.text) + "</div>"
+  );
+}
+function guideAnswer(el, m, offline) {
+  el.innerHTML = guideHTML(m, offline ? "من دليل بحر — من غير إنترنت" : "من دليل بحر");
+}
+function guideRenderResults(q) {
+  const box = $("#gr");
+  if (!box) return;
+  if (!GUIDE.ready) {
+    box.textContent = "الدليل بيتحمّل...";
+    guideLoad().then(() => guideRenderResults(q));
+    return;
+  }
+  const m = guideSearch(q);
+  box.innerHTML = m ? guideHTML(m) : "مفيش مقطع في الدليل يطابق السؤال ده لحد الآن.";
+}
+guideLoad();
+
 async function askBahr() {
   const o = $("#ao"),
     t = SP[sel],
     A = astro(new Date(), t.la, t.lo);
   if (!sess) return need("سجّل دخولك عشان تستخدم مساعد بحر");
   const q = (($("#aiq") && $("#aiq").value) || "").trim();
+  const gm = guideSearch(q || t.n);
+  if (!navigator.onLine && gm) return guideAnswer(o, gm, true);
   o.textContent = "جارٍ التفكير...";
   try {
     const tok = await freshToken();
@@ -1063,6 +1171,7 @@ async function askBahr() {
       },
       body: JSON.stringify({
         question: q,
+        guide: gm ? { title: gm.title, text: gm.text } : undefined,
         ctx: {
           spot: t.n,
           date: new Date().toLocaleDateString("ar-EG"),
@@ -1088,8 +1197,16 @@ async function askBahr() {
       o.textContent = "المساعد مشغول دلوقتي. جرّب بعد شوية.";
       return;
     }
-    o.textContent = d.answer;
+    if (gm) {
+      o.innerHTML =
+        '<span class="chip on">من دليل بحر</span><div style="white-space:pre-wrap;margin-top:6px">' +
+        esc(String(d.answer).replace(/^\s*من دليل بحر\s*[:：]?\s*/, "")) +
+        "</div>";
+    } else {
+      o.textContent = d.answer;
+    }
   } catch (e) {
+    if (gm) return guideAnswer(o, gm, true);
     o.textContent = "تعذر الاتصال. جرّب تاني.";
   }
 }
@@ -1318,6 +1435,144 @@ const mxp = (lo, z) => ((lo + 180) / 360) * 2 ** z * 256,
   };
 let mv = { lat: 31.25, lon: 29.95, z: 11, moved: 0 };
 const tiles = {};
+
+/* ===== خطوط الأعماق (EMODnet Bathymetry) ===== */
+const DEP = { on: false, data: null, grid: null, ld: false, err: "" };
+const DCOL = { 5: "#7fe3ff", 10: "#59c8f5", 20: "#3aa7e0", 30: "#2a7fc4", 50: "#8fb8ff" };
+async function loadDepth() {
+  if (DEP.ld) return;
+  DEP.ld = true;
+  try {
+    const r = await fetch("geo/depth.json");
+    if (r.ok) DEP.data = await r.json();
+    const g = await fetch("geo/depth-grid.json");
+    if (g.ok) DEP.grid = await g.json();
+    if (!DEP.data) DEP.err = "تعذر تحميل بيانات الأعماق";
+  } catch (e) {
+    DEP.err = "تعذر تحميل بيانات الأعماق";
+  }
+  drawMap();
+}
+function depthAt(lat, lon) {
+  const G = DEP.grid;
+  if (!G) return null;
+  const [w, s, e, n] = G.bbox;
+  if (lon < w || lon > e || lat < s || lat > n) return null;
+  const fx = ((lon - w) / (e - w)) * (G.w - 1),
+    fy = ((n - lat) / (n - s)) * (G.h - 1);
+  const x0 = Math.floor(fx),
+    y0 = Math.floor(fy),
+    x1 = Math.min(G.w - 1, x0 + 1),
+    y1 = Math.min(G.h - 1, y0 + 1),
+    tx = fx - x0,
+    ty = fy - y0;
+  const g = (x, y) => G.values[y * G.w + x];
+  const v00 = g(x0, y0), v10 = g(x1, y0), v01 = g(x0, y1), v11 = g(x1, y1);
+  if (v00 === G.nodata || v10 === G.nodata || v01 === G.nodata || v11 === G.nodata) return null;
+  const d = (v00 * (1 - tx) + v10 * tx) * (1 - ty) + (v01 * (1 - tx) + v11 * tx) * ty;
+  return d / 10;
+}
+function drawDepth(el, z, x0, y0) {
+  const cv = el.querySelector(".dcv");
+  if (!cv) return;
+  const W = el.clientWidth,
+    H = el.clientHeight,
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+  }
+  const c = cv.getContext("2d");
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  const lg = el.querySelector(".dleg"),
+    nn = el.querySelector(".dnorth");
+  if (lg) lg.style.display = DEP.on && DEP.data ? "flex" : "none";
+  if (nn) nn.style.display = DEP.on && DEP.data ? "flex" : "none";
+  if (!DEP.on || !DEP.data) return;
+  /* مواضع العلامات لتفادي تغطية التسميات لها */
+  const pinPts = SP.map((t) => [mxp(t.lo, z) - x0, myp(t.la, z) - y0]);
+  const taken = pinPts.map((p) => ({ x: p[0] - 16, y: p[1] - 22, w: 32, h: 34 }));
+  const free = (r) =>
+    !taken.some((t) => r.x < t.x + t.w && r.x + r.w > t.x && r.y < t.y + t.h && r.y + r.h > t.y);
+  c.lineJoin = "round";
+  /* الأعمق أولاً حتى تُرسم الخطوط الضحلة فوقها */
+  DEP.data.contours.forEach((lv) => {
+    const col = DCOL[lv.depth_m] || "#7fe3ff";
+    if (lv.depth_m <= 5 && z < 12) return; /* خط ٥ م مزدحم جداً على التصغير */
+    c.strokeStyle = col;
+    c.lineWidth = lv.depth_m <= 10 ? 1.5 : 1.15;
+    c.globalAlpha = 0.82;
+    const cands = [];
+    lv.segments.forEach((seg) => {
+      c.beginPath();
+      let started = false,
+        mid = null,
+        run = 0;
+      for (let i = 0; i < seg.length; i++) {
+        const px = mxp(seg[i][0], z) - x0,
+          py = myp(seg[i][1], z) - y0;
+        if (px < -60 || px > W + 60 || py < -60 || py > H + 60) {
+          started = false;
+          continue;
+        }
+        if (!started) {
+          c.moveTo(px, py);
+          started = true;
+        } else {
+          c.lineTo(px, py);
+          run += 1;
+        }
+        if (!mid && px > W * 0.25 && px < W * 0.75 && py > 14 && py < H - 14) mid = [px, py];
+      }
+      c.stroke();
+      if (mid && run > 8) cands.push(mid);
+    });
+    c.globalAlpha = 1;
+    /* تسمية واحدة فقط لكل مستوى، وبعيداً عن التسميات والعلامات */
+    c.font = "700 10px 'Space Grotesk',sans-serif";
+    const txt = lv.depth_m + " م";
+    const tw = c.measureText(txt).width;
+    let placed = 0;
+    for (const pt of cands) {
+      if (placed >= 1) break;
+      const r = { x: pt[0] - tw / 2 - 4, y: pt[1] - 8, w: tw + 8, h: 16 };
+      if (!free(r)) continue;
+      taken.push(r);
+      c.fillStyle = "rgba(3,13,26,.85)";
+      c.fillRect(r.x, r.y, r.w, r.h);
+      c.fillStyle = col;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(txt, pt[0], pt[1]);
+      placed++;
+    }
+  });
+}
+function depthTap(el, cx, cy) {
+  const W = el.clientWidth,
+    H = el.clientHeight,
+    z = mv.z,
+    x0 = mxp(mv.lon, z) - W / 2,
+    y0 = myp(mv.lat, z) - H / 2,
+    lon = lonOf(x0 + cx, z),
+    lat = latOf(y0 + cy, z),
+    d = depthAt(lat, lon);
+  let rd = el.querySelector(".drd");
+  if (d == null) {
+    if (rd) rd.remove();
+    return;
+  }
+  if (!rd) {
+    rd = document.createElement("div");
+    rd.className = "drd";
+    el.appendChild(rd);
+  }
+  rd.innerHTML = `العمق <b>${d.toFixed(0)} م</b> تقريباً`;
+  rd.style.left = cx + "px";
+  rd.style.top = cy + "px";
+}
+
 function drawMap() {
   const el = $("#mp2");
   if (!el) return;
@@ -1373,14 +1628,27 @@ function drawMap() {
     sb2.innerHTML = `<span>0</span><i style="width:${px}px"></i><b>${nice >= 1000 ? nice / 1000 + " كم" : Math.round(nice) + " م"}</b>`;
   }
   drawOv(el, z, n, x0, y0);
+  const pts = SP.map((t, i) => ({ i, t, x: mxp(t.lo, z) - x0, y: myp(t.la, z) - y0 }));
+  const groups = [];
+  pts.forEach((q) => {
+    const g = groups.find((g) => Math.hypot(g.x - q.x, g.y - q.y) < 46);
+    if (g) {
+      g.n++;
+      g.members.push(q);
+    } else groups.push({ x: q.x, y: q.y, n: 1, members: [q] });
+  });
   el.querySelector(".mk").innerHTML =
-    SP.map(
-      (t, i) =>
-        `<button class="pin ${i == sel ? "on" : ""}" data-sp="${i}" aria-label="${t.n}" style="left:${mxp(t.lo, z) - x0}px;top:${myp(t.la, z) - y0}px"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 12c3-5 9-6 13-4-1 5-6 9-11 8l-4 2 2-4c-1-1-1-2 0-2z"/></svg><span class="pl">${t.n}</span></button>`,
-    ).join("") +
+    groups
+      .map((g) =>
+        g.n > 1
+          ? `<button class="pinc" data-zc="${g.members[0].i}" aria-label="${g.n} مناطق صيد" style="left:${g.x}px;top:${g.y}px">${g.n}</button>`
+          : `<button class="pin ${z <= 12 ? "mini" : ""} ${g.members[0].i == sel ? "on" : ""}" data-sp="${g.members[0].i}" aria-label="${g.members[0].t.n}" style="left:${g.x}px;top:${g.y}px"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 12c3-5 9-6 13-4-1 5-6 9-11 8l-4 2 2-4c-1-1-1-2 0-2z"/></svg><span class="pl">${g.members[0].t.n}</span></button>`,
+      )
+      .join("") +
     (pos
       ? `<i class="me" style="left:${mxp(pos.lon, z) - x0}px;top:${myp(pos.lat, z) - y0}px"></i>`
       : "");
+  drawDepth(el, z, x0, y0);
 }
 /* طبقات الأقمار الصناعية من NASA GIBS (بلاطات XYZ عامة). الأسماء قابلة للتعديل هنا */
 const LAYERS = {
@@ -1414,7 +1682,8 @@ const ovChips = () =>
       (c) =>
         `<button class="chip ${(ov || "none") == c[0] ? "on" : ""}" data-ov="${c[0]}">${c[1]}</button>`,
     )
-    .join("");
+    .join("") +
+  `<button class="chip ${DEP.on ? "on" : ""}" data-depth="1">خطوط الأعماق</button>`;
 const ovNote = () =>
   ov
     ? `${LAYERS[ov].n} · NASA GIBS · ${ovDate()} · ${ovMsg || "الغيوم والفجوات قد تُخفي أجزاء من الطبقة"} · <a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener" style="color:var(--cy)">مفتاح الألوان</a>`
@@ -1567,12 +1836,18 @@ function initMap() {
     }
   };
   el.onpointerup = el.onpointercancel = (e) => {
+    const wasTap = ptr.size === 1 && mv.moved < 8;
     ptr.delete(e.pointerId);
+    if (wasTap && e.type === "pointerup" && !e.target.closest(".zc")) {
+      const r = el.getBoundingClientRect();
+      depthTap(el, e.clientX - r.left, e.clientY - r.top);
+    }
   };
   el.onwheel = (e) => {
     e.preventDefault();
     zoomMap(e.deltaY < 0 ? 1 : -1);
   };
+  loadDepth();
   drawMap();
   updateSheet();
 }
@@ -1601,7 +1876,8 @@ function updateSheet() {
 }
 function V1() {
   return `<div class="chips" style="margin:0 0 8px"><span class="chip on">نادي الإسكندرية</span><button class="chip" data-geo="1">${pos ? "تحديث موقعي" : "حدد موقعي"}</button></div>
-<div class="map-card"><div id="mp2" class="mp2" role="application" aria-label="خريطة مناطق الصيد"><div class="lay"></div><div class="lay2"></div><div class="mk"></div><div class="zc"><button class="ib" data-z="1" aria-label="تكبير">+</button><button class="ib" data-z="-1" aria-label="تصغير">−</button></div><span class="att">© OpenStreetMap</span></div><div class="map-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 7l4-4 4 4-4 4zM9 11l-4 .5L16 22l.5-4zM9 11l2 2M2 15l7 7"/></svg><span>خرائط حية · OSM + NASA GIBS</span><i></i></div><div class="map-scalebar"></div></div>
+<div class="map-card"><div id="mp2" class="mp2" role="application" aria-label="خريطة مناطق الصيد"><div class="lay"></div><div class="lay2"></div><canvas class="dcv"></canvas><div class="mk"></div><div class="dleg" style="display:none"><u><i style="background:#7fe3ff"></i>5</u><u><i style="background:#59c8f5"></i>10</u><u><i style="background:#3aa7e0"></i>20</u><u><i style="background:#2a7fc4"></i>30</u><u><i style="background:#8fb8ff"></i>50</u></div><div class="dnorth" style="display:none"><b></b>N</div><div class="zc"><button class="ib" data-z="1" aria-label="تكبير">+</button><button class="ib" data-z="-1" aria-label="تصغير">−</button></div><span class="att">© OpenStreetMap</span></div><div class="map-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 7l4-4 4 4-4 4zM9 11l-4 .5L16 22l.5-4zM9 11l2 2M2 15l7 7"/></svg><span>خرائط حية · OSM + NASA GIBS</span><i></i></div><div class="map-scalebar"></div></div>
+<p class="dnote">الخريطة © OpenStreetMap · خطوط الأعماق <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a> (~١٢٥ م بين النقاط) · طبقات NASA GIBS<br><span style="color:#7f9aa6">خطوط عامة للاسترشاد، مش مسح بحري — مش للملاحة. اضغط على الخريطة لقراءة عمق تقريبي.</span></p>
 <div class="chips" id="ovc" style="margin:8px 0 0">${ovChips()}</div><div class="demo" id="ovn" style="margin:0 0 8px">${ovNote()}</div><div id="sheet" class="sheet">${sheet()}</div><p class="demo">الخريطة من OpenStreetMap. إحداثيات نقاط الصيد تقريبية.</p>`;
 }
 const ENV = { m: "البحر المتوسط", f: "المياه العذبة", r: "البحر الأحمر" };
@@ -1717,6 +1993,7 @@ function V2() {
     if (libCat < 0) {
       h +=
         `<div class="card"><h3>مكتبة الصيد الشاملة</h3><div class="mute">عقد وسنون وتراكيب وتقنيات، بمحتوى عربي مؤلف استناداً إلى مصادر موثقة، ورسوم توضيحية مبسطة.</div></div>` +
+        `<div class="card"><h3>ابحث في دليل بحر</h3><div class="mute">الدليل محفوظ جوه التطبيق وبيشتغل من غير إنترنت.</div><input id="gq" placeholder="مثال: عقدة بالومار" style="margin-top:8px"><div id="gr" class="mute" style="white-space:pre-wrap;margin-top:8px"></div></div>` +
         `<div class="g2">` +
         LCATS.map(
           (c, i) =>
@@ -3190,6 +3467,27 @@ $("#v").onclick = (e) => {
     }
     return;
   }
+  if ((x = g("[data-zc]"))) {
+    sel = +x.getAttribute("data-zc");
+    mv.z = Math.min(16, mv.z + 2);
+    const t = SP[sel];
+    mv.lat = t.la;
+    mv.lon = t.lo;
+    drawMap();
+    updateSheet();
+    return;
+  }
+  if ((x = g("[data-depth]"))) {
+    DEP.on = !DEP.on;
+    document.querySelectorAll("[data-depth]").forEach((b) => b.classList.toggle("on", DEP.on));
+    if (!DEP.on) {
+      const rd = document.querySelector("#mp2 .drd");
+      if (rd) rd.remove();
+    }
+    if (!DEP.data) loadDepth();
+    drawMap();
+    return;
+  }
   if ((x = g("[data-lc]"))) {
     libCat = +x.dataset.lc;
     return R();
@@ -3294,6 +3592,10 @@ $("#v").onclick = (e) => {
   if (g("#lg")) return saveCatch();
 };
 $("#v").addEventListener("input", (e) => {
+  if (e.target && e.target.id === "gq") {
+    guideRenderResults(e.target.value);
+    return;
+  }
   if (e.target && e.target.id === "fs") {
     fq = e.target.value;
     const g = $("#fl");
