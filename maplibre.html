@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بحر — خريطة MapLibre</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root{--cy:#00e5ff;--bg:#030d1a}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:#eafcff;font-family:"Space Grotesk",system-ui,sans-serif}
+  #map{position:absolute;inset:0}
+  .top{position:absolute;top:0;left:0;right:0;z-index:5;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;
+       background:linear-gradient(180deg,rgba(3,13,26,.92),rgba(3,13,26,0));pointer-events:none}
+  .top b{font-size:15px;letter-spacing:.5px}
+  .top b span{color:var(--cy)}
+  .chips{position:absolute;bottom:14px;left:0;right:0;z-index:5;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 10px}
+  .chip{background:rgba(3,13,26,.86);border:1px solid rgba(0,229,255,.35);color:#dff8ff;font:700 12px/1 "Space Grotesk",sans-serif;
+        padding:9px 13px;border-radius:999px;cursor:pointer}
+  .chip.on{background:var(--cy);color:#03222b;border-color:var(--cy)}
+  .note{position:absolute;bottom:58px;left:10px;right:10px;z-index:5;background:rgba(3,13,26,.82);border:1px solid rgba(0,229,255,.2);
+        border-radius:10px;padding:6px 9px;font-size:10px;line-height:1.5;color:#bfe9f4;text-align:center}
+  .note b{color:var(--cy)}
+  .warn{display:block;color:#ffd08a;font-weight:700;margin-top:2px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top"><b>بحر <span>· خريطة MapLibre</span></b></div>
+<div class="note" id="note"></div>
+<div class="chips" id="chips"></div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const GIBS="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best";
+const iso=(d)=>new Date(Date.now()-d*864e5).toISOString().slice(0,10);
+const LAYERS={
+  sst:{n:"حرارة سطح البحر",id:"GHRSST_L4_MUR_Sea_Surface_Temperature",L:7,lag:2,date:iso(2),op:.78},
+  chl:{n:"الكلوروفيل",id:"MODIS_Aqua_L2_Chlorophyll_A",L:7,lag:1,date:iso(1),op:.8}
+};
+let ov=null;
+maplibregl.setRTLTextPlugin("https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.js",true);
+const map=new maplibregl.Map({
+  container:"map",style:"https://tiles.openfreemap.org/styles/dark",
+  center:[29.93,31.21],zoom:10,attributionControl:false
+});
+map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:"© OpenStreetMap · OpenFreeMap · NASA GIBS · EMODnet"}));
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-left");
+map.on("load",()=>{
+  Object.entries(LAYERS).forEach(([k,Y])=>{
+    map.addSource(k,{type:"raster",tiles:[`${GIBS}/${Y.id}/default/${Y.date}/GoogleMapsCompatible_Level${Y.L}/{z}/{y}/{x}.png`],
+      tileSize:256,maxzoom:Y.L,attribution:"NASA GIBS"});
+    map.addLayer({id:k,type:"raster",source:k,paint:{"raster-opacity":Y.op,"raster-fade-duration":0},layout:{visibility:"none"}});
+  });
+  render();
+});
+function render(){
+  Object.keys(LAYERS).forEach(k=>{ if(map.getLayer(k)) map.setLayoutProperty(k,"visibility",ov===k?"visible":"none"); });
+  document.getElementById("chips").innerHTML=[["none","بدون طبقة"],["sst","حرارة السطح"],["chl","الكلوروفيل"]]
+    .map(([k,t])=>`<button class="chip ${(ov||"none")===k?"on":""}" data-ov="${k}">${t}</button>`).join("");
+  const n=document.getElementById("note");
+  n.innerHTML = ov
+    ? `<b>${LAYERS[ov].n}</b> · NASA GIBS · ${LAYERS[ov].date} · دقة ~4 كم<br>الغيوم والفجوات قد تُخفي أجزاء من الطبقة<span class="warn">مش للملاحة أو لسلامة الإبحار</span>`
+    : `الخريطة © OpenStreetMap · OpenFreeMap<br>اضغط طبقة لعرضها<span class="warn">مش للملاحة أو لسلامة الإبحار</span>`;
+  n.querySelectorAll("[data-ov]").forEach(b=>{});
+  document.querySelectorAll("[data-ov]").forEach(b=>b.onclick=()=>{const k=b.dataset.ov;ov=k==="none"?null:k;render();});
+}
+</script>
+</body>
+</html>
