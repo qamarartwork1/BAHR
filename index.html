@@ -120,6 +120,7 @@ header{position:sticky;top:0;z-index:8;backdrop-filter:blur(16px);-webkit-backdr
 .att{position:absolute;bottom:4px;right:6px;font-size:10px;color:#cfe;background:rgba(3,13,26,.7);padding:0 6px;border-radius:6px}
 .lay2{position:absolute;inset:0;pointer-events:none}
 .dcv{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ccv{position:absolute;inset:0;pointer-events:none;z-index:2}
 .drd{position:absolute;z-index:6;transform:translate(-50%,-140%);background:rgba(3,13,26,.94);border:1px solid var(--cy);color:#eafcff;font-size:12px;padding:4px 9px;border-radius:10px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 .drd b{color:var(--cy);font-size:13px}
 .dnote{font-size:11px;line-height:1.5;color:#9fc3cf;margin:6px 2px 0}
@@ -138,6 +139,8 @@ header{position:sticky;top:0;z-index:8;backdrop-filter:blur(16px);-webkit-backdr
 .spot{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:flex;align-items:center;gap:3px;background:rgba(3,13,26,.82);border:1px solid rgba(229,185,92,.75);color:#ffe9b8;font:700 9px/1 "Space Grotesk",sans-serif;padding:2px 5px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .spot svg{color:#e5b95c;flex:0 0 auto}
 .spot:active{background:rgba(229,185,92,.25)}
+.spot.thin span{display:none}
+.spot.thin{padding:2px;border-radius:50%}
 #spotinfo{display:none;margin:6px 2px 0;background:rgba(3,13,26,.8);border:1px solid rgba(229,185,92,.45);border-radius:10px;padding:6px 9px;font-size:12px;color:#ffe9b8}
 .ot{position:absolute;left:0;top:0;width:256px;height:256px;opacity:.7;pointer-events:none;background-repeat:no-repeat}
 textarea{font-family:inherit;resize:vertical}
@@ -1442,7 +1445,7 @@ let mv = { lat: 31.25, lon: 29.95, z: 11, moved: 0 };
 const tiles = {};
 
 /* ===== نقاط صيد معروفة (OpenStreetMap) ===== */
-const SPOTS = { on: false, list: null, ld: false };
+const SPOTS = { on: false, list: null, line: null, ld: false };
 async function loadSpots() {
   if (SPOTS.ld) return;
   SPOTS.ld = true;
@@ -1450,10 +1453,60 @@ async function loadSpots() {
     const r = await fetch("spots.json");
     if (r.ok) SPOTS.list = (await r.json()).spots || [];
   } catch (e) {}
+  try {
+    const c = await fetch("corniche.json");
+    if (c.ok) SPOTS.line = await c.json();
+  } catch (e) {}
   drawMap();
 }
 function spotsChips() {
   return `<button class="chip ${SPOTS.on ? "on" : ""}" data-spots="1">نقاط صيد معروفة</button>`;
+}
+function drawCorniche(el, z, x0, y0) {
+  const cv = el.querySelector(".ccv");
+  if (!cv) return;
+  const W = el.clientWidth,
+    H = el.clientHeight,
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+  }
+  const c = cv.getContext("2d");
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  if (!SPOTS.on || !SPOTS.line) return;
+  c.setLineDash([7, 5]);
+  c.lineWidth = 2.4;
+  c.strokeStyle = "#ffd479";
+  c.globalAlpha = 0.95;
+  let lab = null;
+  SPOTS.line.segments.forEach((seg) => {
+    c.beginPath();
+    let started = false;
+    for (let i = 0; i < seg.length; i++) {
+      const px = mxp(seg[i][0], z) - x0,
+        py = myp(seg[i][1], z) - y0;
+      if (!started) {
+        c.moveTo(px, py);
+        started = true;
+      } else c.lineTo(px, py);
+      if (!lab && px > W * 0.2 && px < W * 0.8 && py > 16 && py < H - 16) lab = [px, py];
+    }
+    c.stroke();
+  });
+  c.setLineDash([]);
+  if (lab) {
+    const txt = "كورنيش الإسكندرية — خط الشط";
+    c.font = "700 9px 'Space Grotesk',sans-serif";
+    const tw = c.measureText(txt).width;
+    c.fillStyle = "rgba(3,13,26,.86)";
+    c.fillRect(lab[0] - tw / 2 - 5, lab[1] - 8, tw + 10, 16);
+    c.fillStyle = "#ffd479";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(txt, lab[0], lab[1]);
+  }
 }
 function drawSpots(el, z, x0, y0) {
   const box = el.querySelector(".mks");
@@ -1469,7 +1522,8 @@ function drawSpots(el, z, x0, y0) {
       const x = mxp(s.lon, z) - x0,
         y = myp(s.la || s.lat, z) - y0;
       if (x < -40 || x > W + 40 || y < -40 || y > H + 40) return "";
-      return `<button class="spot" data-spots-id="${s.id}" style="left:${x}px;top:${y}px" aria-label="${esc(s.name)}"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z"/></svg><span>${esc(s.name)}</span></button>`;
+      const thin = z <= 11;
+      return `<button class="spot${thin ? " thin" : ""}" data-spots-id="${s.id}" style="left:${x}px;top:${y}px" aria-label="${esc(s.name)}"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z"/></svg><span>${esc(s.name)}</span></button>`;
     })
     .join("");
 }
@@ -1595,6 +1649,42 @@ function depthTap(el, cx, cy) {
     lon = lonOf(x0 + cx, z),
     lat = latOf(y0 + cy, z),
     d = depthAt(lat, lon);
+  if (SPOTS.on && SPOTS.line) {
+    const W2 = el.clientWidth,
+      H2 = el.clientHeight,
+      x0b = mxp(mv.lon, z) - W2 / 2,
+      y0b = myp(mv.lat, z) - H2 / 2;
+    let near = false;
+    SPOTS.line.segments.forEach((seg) => {
+      for (let i = 1; i < seg.length && !near; i++) {
+        const ax = mxp(seg[i - 1][0], z) - x0b,
+          ay = myp(seg[i - 1][1], z) - y0b,
+          bx = mxp(seg[i][0], z) - x0b,
+          by = myp(seg[i][1], z) - y0b,
+          dx = bx - ax,
+          dy = by - ay,
+          l2 = dx * dx + dy * dy || 1;
+        let t = ((cx - ax) * dx + (cy - ay) * dy) / l2;
+        t = Math.max(0, Math.min(1, t));
+        if (Math.hypot(cx - (ax + t * dx), cy - (ay + t * dy)) < 11) near = true;
+      }
+    });
+    if (near) {
+      const box = document.querySelector("#spotinfo");
+      if (box) {
+        box.innerHTML =
+          "<b>كورنيش الإسكندرية — خط الشط</b>" +
+          '<div class="mute" style="font-size:11px;margin-top:2px">' +
+          esc(SPOTS.line.note + " " + SPOTS.line.coverage) +
+          "</div>" +
+          '<div class="mute" style="font-size:10px;margin-top:2px">' +
+          esc(SPOTS.line.source) +
+          "</div>";
+        box.style.display = "block";
+      }
+      return;
+    }
+  }
   let rd = el.querySelector(".drd");
   if (d == null) {
     if (rd) rd.remove();
@@ -1686,6 +1776,7 @@ function drawMap() {
       ? `<i class="me" style="left:${mxp(pos.lon, z) - x0}px;top:${myp(pos.lat, z) - y0}px"></i>`
       : "");
   drawDepth(el, z, x0, y0);
+  drawCorniche(el, z, x0, y0);
   drawSpots(el, z, x0, y0);
 }
 /* طبقات الأقمار الصناعية من NASA GIBS (بلاطات XYZ عامة). الأسماء قابلة للتعديل هنا */
@@ -1915,7 +2006,7 @@ function updateSheet() {
 }
 function V1() {
   return `<div class="chips" style="margin:0 0 8px"><span class="chip on">نادي الإسكندرية</span><button class="chip" data-geo="1">${pos ? "تحديث موقعي" : "حدد موقعي"}</button></div>
-<div class="map-card"><div id="mp2" class="mp2" role="application" aria-label="خريطة مناطق الصيد"><div class="lay"></div><div class="lay2"></div><canvas class="dcv"></canvas><div class="mks"></div><div class="mk"></div><div class="dleg" style="display:none"><u><i style="background:#7fe3ff"></i>5</u><u><i style="background:#59c8f5"></i>10</u><u><i style="background:#3aa7e0"></i>20</u><u><i style="background:#2a7fc4"></i>30</u><u><i style="background:#8fb8ff"></i>50</u></div><div class="dnorth" style="display:none"><b></b>N</div><div class="zc"><button class="ib" data-z="1" aria-label="تكبير">+</button><button class="ib" data-z="-1" aria-label="تصغير">−</button></div><span class="att">© OpenStreetMap</span></div><div class="map-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 7l4-4 4 4-4 4zM9 11l-4 .5L16 22l.5-4zM9 11l2 2M2 15l7 7"/></svg><span>خرائط حية · OSM + NASA GIBS</span><i></i></div><div class="map-scalebar"></div></div>
+<div class="map-card"><div id="mp2" class="mp2" role="application" aria-label="خريطة مناطق الصيد"><div class="lay"></div><div class="lay2"></div><canvas class="dcv"></canvas><canvas class="ccv"></canvas><div class="mks"></div><div class="mk"></div><div class="dleg" style="display:none"><u><i style="background:#7fe3ff"></i>5</u><u><i style="background:#59c8f5"></i>10</u><u><i style="background:#3aa7e0"></i>20</u><u><i style="background:#2a7fc4"></i>30</u><u><i style="background:#8fb8ff"></i>50</u></div><div class="dnorth" style="display:none"><b></b>N</div><div class="zc"><button class="ib" data-z="1" aria-label="تكبير">+</button><button class="ib" data-z="-1" aria-label="تصغير">−</button></div><span class="att">© OpenStreetMap</span></div><div class="map-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 7l4-4 4 4-4 4zM9 11l-4 .5L16 22l.5-4zM9 11l2 2M2 15l7 7"/></svg><span>خرائط حية · OSM + NASA GIBS</span><i></i></div><div class="map-scalebar"></div></div>
 <div id="spotinfo"></div>
 <p class="dnote">الخريطة © OpenStreetMap · خطوط الأعماق <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a> (~١٢٥ م بين النقاط) · طبقات NASA GIBS<br><span style="color:#7f9aa6">خطوط عامة للاسترشاد، مش مسح بحري — مش للملاحة. اضغط على الخريطة لقراءة عمق تقريبي.</span></p>
 <div class="chips" id="ovc" style="margin:8px 0 0">${ovChips()}</div><div class="demo" id="ovn" style="margin:0 0 8px">${ovNote()}</div><div id="sheet" class="sheet">${sheet()}</div><p class="demo">الخريطة من OpenStreetMap. إحداثيات نقاط الصيد تقريبية.</p>`;
