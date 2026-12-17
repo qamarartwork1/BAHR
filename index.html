@@ -121,6 +121,7 @@ header{position:sticky;top:0;z-index:8;backdrop-filter:blur(16px);-webkit-backdr
 .lay2{position:absolute;inset:0;pointer-events:none}
 .dcv{position:absolute;inset:0;pointer-events:none;z-index:2}
 .ccv{position:absolute;inset:0;pointer-events:none;z-index:2}
+.offb{position:absolute;z-index:7;left:8px;right:8px;top:8px;background:rgba(255,246,232,.96);border:1px solid #d08a1f;color:#7a4a06;font:700 10px/1.5 "Space Grotesk",sans-serif;padding:6px 9px;border-radius:10px;text-align:center;pointer-events:none}
 .drd{position:absolute;z-index:6;transform:translate(-50%,-118%);background:rgba(3,13,26,.95);border:1px solid var(--cy);color:#eafcff;font-size:12px;padding:6px 10px;border-radius:10px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.45);text-align:center;min-width:150px}
 .drd .dt{font:700 9px/1 "Space Grotesk",sans-serif;color:#9fd9ea;letter-spacing:.3px}
 .drd .dv{font:800 16px/1.15 "Space Grotesk",sans-serif;color:var(--cy);margin-top:2px}
@@ -1737,6 +1738,55 @@ function depthTap(el, cx, cy) {
   rd.style.top = cy + "px";
 }
 
+let COAST = null;
+async function loadCoast() {
+  try {
+    const r = await fetch("geo/coast.json");
+    if (r.ok) COAST = await r.json();
+  } catch (e) {}
+}
+function drawCoast(el, z, x0, y0) {
+  if (!COAST || navigator.onLine) return;
+  const cv = el.querySelector(".dcv");
+  if (!cv) return;
+  const c = cv.getContext("2d"),
+    W = el.clientWidth,
+    H = el.clientHeight;
+  c.save();
+  c.strokeStyle = "rgba(196,228,240,.85)";
+  c.lineWidth = 1.3;
+  c.setLineDash([]);
+  COAST.lines.forEach((l) => {
+    c.beginPath();
+    let st = false;
+    for (const p of l) {
+      const px = mxp(p[0], z) - x0,
+        py = myp(p[1], z) - y0;
+      if (px < -40 || px > W + 40 || py < -40 || py > H + 40) {
+        st = false;
+        continue;
+      }
+      if (!st) {
+        c.moveTo(px, py);
+        st = true;
+      } else c.lineTo(px, py);
+    }
+    c.stroke();
+  });
+  c.restore();
+}
+function offlineNote(el) {
+  const b = el.querySelector(".offb");
+  if (navigator.onLine) {
+    if (b) b.remove();
+    return;
+  }
+  if (b) return;
+  const d = document.createElement("div");
+  d.className = "offb";
+  d.textContent = "مفيش نت — بلاطات الخريطة مش موجودة، بس الساحل وخطوط الأعماق والنقاط شغالين من الكاش.";
+  el.appendChild(d);
+}
 function drawMap() {
   const el = $("#mp2");
   if (!el) return;
@@ -1813,6 +1863,8 @@ function drawMap() {
       ? `<i class="me" style="left:${mxp(pos.lon, z) - x0}px;top:${myp(pos.lat, z) - y0}px"></i>`
       : "");
   drawDepth(el, z, x0, y0);
+  drawCoast(el, z, x0, y0);
+  offlineNote(el);
   drawCorniche(el, z, x0, y0);
   drawSpots(el, z, x0, y0);
 }
@@ -2015,6 +2067,7 @@ function initMap() {
   };
   loadDepth();
   loadDepthSrc();
+  loadCoast();
   loadSpots();
   drawMap();
   updateSheet();
