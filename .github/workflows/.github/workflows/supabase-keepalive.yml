@@ -1,0 +1,45 @@
+name: Supabase keep-alive
+
+# مشروع بحر على الخطة المجانية بيتوقف بعد ٧ أيام من غير نشاط.
+# الوركفلو ده بيبعت طلب صغير كل ٦ ساعات عشان المشروع يفضل صاحي.
+# الرابط والمفتاح العام (publishable) مش سريين — موجودين جوه التطبيق نفسه.
+
+on:
+  schedule:
+    # كل ٦ ساعات (توقيت UTC)
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase
+        env:
+          SUPABASE_URL: "https://nssswzdfmdkdjtunlmbp.supabase.co"
+          SUPABASE_KEY: "sb_publishable_n5-v94t5V4XQrB6OrXequg_v1zranSA"
+        run: |
+          set -euo pipefail
+
+          auth_code=$(curl -sS -o /tmp/auth.txt -w "%{http_code}" \
+            "$SUPABASE_URL/auth/v1/health" \
+            -H "apikey: $SUPABASE_KEY")
+          echo "auth health: HTTP $auth_code"
+          head -c 200 /tmp/auth.txt || true
+          echo
+
+          rest_code=$(curl -sS -o /tmp/rest.txt -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/products?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY")
+          echo "rest query: HTTP $rest_code"
+          head -c 200 /tmp/rest.txt || true
+          echo
+
+          # أي 5xx معناه المشروع واقع أو متوقف؛ غير كده يعني بيرد.
+          if [ "$auth_code" -ge 500 ] || [ "$rest_code" -ge 500 ]; then
+            echo "Supabase returned a server error."
+            exit 1
+          fi
