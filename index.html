@@ -2980,6 +2980,7 @@ async function freshToken() {
 async function loadProfile() {
   const t = await freshToken();
   if (!t || !sess) return;
+  admOK = false;
   try {
     const a = await sb(
       "/rest/v1/profiles?id=eq." +
@@ -2989,6 +2990,11 @@ async function loadProfile() {
     );
     prof = a && a[0] ? a[0] : null;
     SV("bprof", prof);
+    try {
+      admOK = !!(await sb("/rest/v1/rpc/is_admin", { method: "POST", body: {}, token: t }));
+    } catch (e) {
+      admOK = false;
+    }
   } catch (e) {}
   uiAcc();
   if (tab == 5) {
@@ -3157,7 +3163,8 @@ async function api(path, o) {
   return sb(path, Object.assign({}, o, { token: t }));
 }
 const isMerchant = () => !!(sess && MYSHOP && MYSHOP.id);
-const isAdmin = () => !!(sess && prof && prof.role === "admin"),
+var admOK = false; /* تأكيد من القاعدة عبر rpc/is_admin — مش من الكاش */
+const isAdmin = () => !!(sess && prof && prof.role === "admin" && admOK),
   LOW = 5;
 let adm = {
   sec: 0,
